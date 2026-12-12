@@ -38,6 +38,16 @@ export function DealsApp() {
     [data, hiddenStores, today],
   )
 
+  // Stores that answered fine but have none of the tracked products on sale right now.
+  const storesWithoutDeals = useMemo(() => {
+    if (!data) return []
+    const withDeals = new Set(currentDeals(data.deals, today).map((deal) => deal.store))
+    return STORES.filter((store) => {
+      const status = data.stores.find((candidate) => candidate.id === store.id)
+      return status?.ok && status.fetchedAt && !withDeals.has(store.id)
+    })
+  }, [data, today])
+
   const toggleStore = (store: StoreId) => {
     setHiddenStores((current) => current.includes(store) ? current.filter((id) => id !== store) : [...current, store])
   }
@@ -135,6 +145,14 @@ export function DealsApp() {
             })}
           </div>
         </section>
+
+        {storesWithoutDeals.length > 0 && (
+          <ul className="deals-notes">
+            {storesWithoutDeals.map((store) => (
+              <li key={store.id}>{store.name} tento týden nemá v akci žádný ze sledovaných produktů.</li>
+            ))}
+          </ul>
+        )}
 
         {error && <div className="deals-alert" role="alert">{error}</div>}
         {!data && !error && <div className="deals-empty">Načítám nabídky…</div>}

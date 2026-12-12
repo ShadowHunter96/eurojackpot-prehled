@@ -356,6 +356,23 @@ body {
   text-align: center;
 }
 
+.deals-notes {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deals-notes li {
+  padding: 10px 14px;
+  color: var(--deals-muted);
+  background: var(--deals-paper-quiet);
+  border: 1px dashed var(--deals-line);
+  border-radius: 10px;
+  font-size: 13px;
+}
+
 .deals-alert {
   margin-top: 18px;
   padding: 14px 16px;
