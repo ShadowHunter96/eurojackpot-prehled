@@ -16,6 +16,19 @@ function earlier(a, b) {
   return !a ? b : !b ? a : a < b ? a : b
 }
 
+/**
+ * A whole piece (a frozen turkey) is sometimes listed as "cena za 1 kg" with the price of the piece; its
+ * base price ("(=1 kg 119,89)") then tells the real price per kg, and so the weight of the piece.
+ */
+function pieceQuantity(offer) {
+  const perKg = /=\s*1\s*kg\s*([\d\s]+,?\d*)/.exec(offer.formattedBasePrice ?? '')
+  if (!perKg || !/za 1 kg/.test(offer.unit ?? '')) return null
+  const basePrice = parseNumber(perKg[1])
+  if (!(basePrice > 0) || Math.abs(offer.price - basePrice) <= basePrice * 0.01) return null
+  const grams = Math.round(offer.price / basePrice * 1000)
+  return { quantityText: `${grams} g`, packageText: `kus cca ${(grams / 1000).toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} kg` }
+}
+
 /** Offers from the JSON that the offers page embeds for its client-side app. */
 export function parseKauflandPage(html) {
   const blocks = [...html.matchAll(/window\.SSR\['[^']+'\]\s*=\s*(\{.*?\});?\s*<\/script>/gs)]
@@ -39,6 +52,7 @@ export function parseKauflandPage(html) {
         detail: notes.join(', '),
         quantityText: offer.unit ?? '',
         packageText: offer.unit ?? '',
+        ...pieceQuantity(offer),
         price: offer.price,
         oldPrice: offer.formattedOldPrice ? parseNumber(offer.formattedOldPrice) : null,
         discountPercent: offer.discount ?? null,

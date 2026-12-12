@@ -14,6 +14,40 @@ export const CATEGORIES: { id: CategoryId; title: string; comparedBy: string; ki
     ],
   },
   {
+    id: 'beef',
+    title: 'Hovězí',
+    comparedBy: 'cena za 1\u00a0kg',
+    kinds: [
+      { id: 'hind', label: 'Zadní' },
+      { id: 'fore', label: 'Přední' },
+      { id: 'shank', label: 'Kližka' },
+      { id: 'other', label: 'Ostatní' },
+    ],
+  },
+  {
+    id: 'pork',
+    title: 'Vepřové',
+    comparedBy: 'cena za 1\u00a0kg',
+    kinds: [
+      { id: 'neck', label: 'Krkovice' },
+      { id: 'chop', label: 'Kotleta a pečeně' },
+      { id: 'shoulder', label: 'Plec a kýta' },
+      { id: 'belly', label: 'Bůček a žebra' },
+      { id: 'other', label: 'Ostatní' },
+    ],
+  },
+  {
+    id: 'turkey',
+    title: 'Krůtí',
+    comparedBy: 'cena za 1\u00a0kg',
+    kinds: [
+      { id: 'whole', label: 'Celá krůta' },
+      { id: 'breast', label: 'Prsa' },
+      { id: 'thighs', label: 'Stehna' },
+      { id: 'other', label: 'Ostatní' },
+    ],
+  },
+  {
     id: 'offal',
     title: 'Vnitřnosti',
     comparedBy: 'cena za 1\u00a0kg',

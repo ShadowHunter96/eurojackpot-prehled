@@ -1,9 +1,13 @@
-// Decides which offers belong on the page (chicken, offal, salmon/tuna, squid/octopus, milk, pizza) and makes them comparable.
+// Decides which offers belong on the page (chicken, beef, pork, turkey, offal, salmon/tuna, squid/octopus, milk, pizza)
+// and makes them comparable.
 import { parseQuantity, roundPrice } from './units.mjs'
 
 /** What each category is compared by: price per `amount` of `unit`. */
 export const COMPARISON = {
   chicken: { unit: 'g', amount: 1000, label: 'kg' },
+  beef: { unit: 'g', amount: 1000, label: 'kg' },
+  pork: { unit: 'g', amount: 1000, label: 'kg' },
+  turkey: { unit: 'g', amount: 1000, label: 'kg' },
   offal: { unit: 'g', amount: 1000, label: 'kg' },
   fish: { unit: 'g', amount: 100, label: '100 g' },
   seafood: { unit: 'g', amount: 100, label: '100 g' },
@@ -23,6 +27,16 @@ const CHICKEN_EXCLUDED = /park|sunk|salam|pastik|klobas|spekac|nuget|strips|keba
 const OFFAL = /\bjat(ra|er)\b|\bsrd(ce|ck|ic)|\bzaludk|\bledvin|\bdrst(ky|ek)\b|\bjazyk|(?<!(bez|s) )\bdrob(y|u)\b|\bplic(e|ky)?\b|\bbrzlik|\bmozec/
 const OFFAL_EXCLUDED = /fazol|polevk|\bryz|knedl|brambor|hranolk|testovin/
 const OFFAL_ANIMAL = /\bkur|\bvepr|\bhovez|\bkru[tc]|\bdrubez|\btelec|\bkachn|\bhus[ie]|\bjehne|\bkrali/
+// Raw beef, pork and turkey cuts. The animal is named in the title, except for cuts that only pork
+// (krkovice, bůček) or beef (roštěnec) has. Mixed mince goes to the animal named first.
+const MEAT_ANIMALS = [
+  ['beef', /\bhovez|\brostenec/],
+  ['pork', /\bvepr|\bkrkovic|\bb[uo]cek\b|\bb[uo]cku\b/],
+  ['turkey', /\bkru[tc][aiyeu]|\bkrocan/],
+]
+// Processed meat, ready meals and dishes "with beef" are left out, on top of CHICKEN_EXCLUDED. "Na guláš"
+// is a raw cut, a guláš alone is a ready meal; "pečeně" is a raw loin, "pečená/pečený" is cooked.
+const MEAT_EXCLUDED = /slanin|par(ek|ky|ecky|kov)|uzen|\budi|sadl|skvar|jerky|steril|susen|(?<!na )gulas|pecen[ay]\b|vypeck|jitrnic|jelit|tlacen|kabanos|cabanos|chorizo|fuet|vurst|mortadel|trhan|pulled|sous|vlastni stav|lasagn|tortell|raviol|knedl|plnen|omack|smetan|\bluj\b|\bs[e]? (hovez|vepr|kru)/
 const MIN_PIZZA_GRAMS = 200
 
 function normalize(text) {
@@ -61,6 +75,14 @@ export function classifyProduct(name, detail = '') {
           : 'other'
     return { category: 'offal', kind }
   }
+  const meat = MEAT_ANIMALS
+    .map(([category, pattern]) => ({ category, index: title.search(pattern) }))
+    .filter(({ index }) => index >= 0)
+    .sort((a, b) => a.index - b.index)[0]
+  if (meat) {
+    if (CHICKEN_EXCLUDED.test(text) || MEAT_EXCLUDED.test(text)) return null
+    return { category: meat.category, kind: meatKind(meat.category, title) }
+  }
   if (/\bkur(e|eci|ata|at)\b/.test(title)) {
     if (CHICKEN_EXCLUDED.test(text)) return null
     const kind = /\bkur(e|ata|at)\b/.test(title) ? 'whole'
@@ -71,6 +93,26 @@ export function classifyProduct(name, detail = '') {
     return { category: 'chicken', kind }
   }
   return null
+}
+
+function meatKind(category, title) {
+  if (category === 'beef') {
+    return /zadni|rosten|kyt|(?<!falesna )svickov|\bsal\b|spick|rump|roastbeef|ribeye|rib eye|t-?bone/.test(title) ? 'hind'
+      : /predni|plec|falesna|\bkrk|hrud|zebr|podplec/.test(title) ? 'fore'
+        : /klizk/.test(title) ? 'shank'
+          : 'other'
+  }
+  if (category === 'pork') {
+    return /krkovic|\bkrk/.test(title) ? 'neck'
+      : /kotlet|pecene|\bkare\b/.test(title) ? 'chop'
+        : /plec|kyt|orech|frck|vrchni|spodni/.test(title) ? 'shoulder'
+          : /b[uo]c(ek|ku)|\bbok|zebr|zebir/.test(title) ? 'belly'
+            : 'other'
+  }
+  return /prs/.test(title) ? 'breast'
+    : /steh|palick/.test(title) ? 'thighs'
+      : /\bkruta\b|\bkrocan\b|\bcel[aey]\b/.test(title) ? 'whole'
+        : 'other'
 }
 
 /**

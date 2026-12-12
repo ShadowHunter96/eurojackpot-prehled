@@ -1,4 +1,4 @@
-// Collects supermarket offers on chicken, offal, salmon/tuna, squid/octopus, milk and pizza into public/data/deals.json.
+// Collects supermarket offers on chicken, beef, pork, turkey, offal, salmon/tuna, squid/octopus, milk and pizza into public/data/deals.json.
 // Run with `npm run update-deals`. A store that cannot be read keeps its previously saved offers.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
@@ -11,7 +11,7 @@ import { scrapeMakro, SOURCE_URL as MAKRO_URL } from './deals/makro.mjs'
 import { scrapePenny, SOURCE_URL as PENNY_URL } from './deals/penny.mjs'
 
 const DATA_FILE = resolve(dirname(fileURLToPath(import.meta.url)), '../public/data/deals.json')
-const CATEGORY_ORDER = ['chicken', 'offal', 'fish', 'seafood', 'milk', 'pizza']
+const CATEGORY_ORDER = ['chicken', 'beef', 'pork', 'turkey', 'offal', 'fish', 'seafood', 'milk', 'pizza']
 const STORES = [
   { id: 'lidl', name: 'Lidl', sourceUrl: LIDL_URL, scrape: scrapeLidl },
   { id: 'kaufland', name: 'Kaufland', sourceUrl: KAUFLAND_URL, scrape: scrapeKaufland },

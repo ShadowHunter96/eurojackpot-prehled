@@ -26,14 +26,59 @@ test('raw offal of any animal gets its own category, processed liver products do
   assert.deepEqual(classifyProduct('Vepřový jazyk'), { category: 'offal', kind: 'other' })
   assert.deepEqual(classifyProduct('Kuřecí prsa'), { category: 'chicken', kind: 'breast' })
   assert.deepEqual(classifyProduct('Kuře bez drobů'), { category: 'chicken', kind: 'whole' })
-  assert.equal(classifyProduct('Krůta s droby mražená'), null)
+  assert.deepEqual(classifyProduct('Krůta s droby mražená'), { category: 'turkey', kind: 'whole' })
   for (const name of ['Játrová paštika', 'Kuřecí játrová paštika', 'Játrovky', 'Dršťková polévka', 'Fazole ledvinové', 'Játrové knedlíčky', 'Vepřová játra na cibulce s rýží', 'Dr. Oetker Srdíčka', 'Super srdíčka Emco']) {
     assert.equal(classifyProduct(name), null, name)
   }
   assert.equal(toDeal(offer({ name: 'Kuřecí játra', quantityText: '500 g', price: 39.9 })).unitPrice, 79.8)
 })
 
-test('only raw chicken, salmon/tuna, squid/octopus, milk and pizza are followed', () => {
+test('raw beef, pork and turkey cuts get their own categories, processed meat does not', () => {
+  const cases = {
+    'Hovězí zadní bez kosti – kýta': ['beef', 'hind'],
+    'Hovězí nízká roštěná': ['beef', 'hind'],
+    'Hovězí svíčková': ['beef', 'hind'],
+    'K-Mistři od fochu Hovězí přední': ['beef', 'fore'],
+    'Hovězí hrudí bez kosti': ['beef', 'fore'],
+    'Hovězí falešná svíčková': ['beef', 'fore'],
+    'Irská hovězí kližka pultový prodej': ['beef', 'shank'],
+    'Hovězí maso na guláš': ['beef', 'other'],
+    'Hovězí mleté maso': ['beef', 'other'],
+    'Vepřová krkovice bez kosti, v celku': ['pork', 'neck'],
+    'Krkovice bez kosti': ['pork', 'neck'],
+    'Vepřová kotleta s kostí': ['pork', 'chop'],
+    'VEPŘOVÁ PEČENĚ': ['pork', 'chop'],
+    'Vepřová plec': ['pork', 'shoulder'],
+    'Vepřová kýta bez kosti': ['pork', 'shoulder'],
+    'Vepřový bůček': ['pork', 'belly'],
+    'VEPŘOVÝ BOK S KOSTÍ': ['pork', 'belly'],
+    'K-Mistři od fochu Vepřová žebírka': ['pork', 'belly'],
+    'Mleté vepřové maso': ['pork', 'other'],
+    'Mleté maso vepřové a hovězí': ['pork', 'other'],
+    'Vepřová panenská svíčková': ['pork', 'other'],
+    'Krůtí prsa XXL': ['turkey', 'breast'],
+    'Krůtí spodní stehna paličky': ['turkey', 'thighs'],
+    'Krůtí řízky': ['turkey', 'other'],
+  }
+  for (const [name, [category, kind]] of Object.entries(cases)) {
+    assert.deepEqual(classifyProduct(name), { category, kind }, name)
+  }
+  assert.deepEqual(classifyProduct('K-Mistři od fochu Vepřová plec', 's kůží, na pečení'), { category: 'pork', kind: 'shoulder' })
+  assert.deepEqual(classifyProduct('Vepřová játra'), { category: 'offal', kind: 'liver' })
+  assert.deepEqual(classifyProduct('Krůtí játra'), { category: 'offal', kind: 'liver' })
+  for (const name of ['Vepřová šunka', 'Krůtí šunka', 'Krůtí párky', 'Anglická slanina', 'Vepřová slanina', 'Kostelecké uzeniny Vepřové klobásy',
+    'K-Mistři od fochu Uzená vepřová kýta', 'UZENÁ KRKOVICE ŘEZNÍKŮV TALÍŘ', 'Vepřové sádlo', 'Škvařené vepřové sádlo', 'Hovězí jerky',
+    'Hovězí guláš', 'Hovězí vývar', 'Vepřová pečená kýta', 'Trhané vepřové', 'Excellent Krůtí roláda', 'Lasagne s hovězím masem',
+    'VEPŘOVÝ BURGER PENNY TO GO', 'Croissant s krůtím párkem', 'Svíčková na smetaně', 'Krůtí salám', 'Vepřová paštika']) {
+    assert.equal(classifyProduct(name), null, name)
+  }
+  assert.equal(classifyProduct('K-Jarmark Vepřové', 've vlastní šťávě'), null)
+  assert.equal(classifyProduct('VEPŘOVÉ, KRŮTÍ MASO MEINING', 'sterilované 400 g'), null)
+  assert.deepEqual(classifyProduct('Kuřecí prsní řízky'), { category: 'chicken', kind: 'breast' })
+  assert.equal(toDeal(offer({ name: 'Vepřová krkovice', price: 92.9 })).unitPrice, 92.9)
+})
+
+test('only raw chicken, beef, pork, turkey, salmon/tuna, squid/octopus, milk and pizza are followed', () => {
   assert.deepEqual(classifyProduct('K-Purland Kuře bez drobů', 'balené'), { category: 'chicken', kind: 'whole' })
   assert.deepEqual(classifyProduct('Kuřecí stehenní řízky'), { category: 'chicken', kind: 'thighs' })
   assert.deepEqual(classifyProduct('Kuřecí prsní řízky'), { category: 'chicken', kind: 'breast' })
@@ -45,7 +90,7 @@ test('only raw chicken, salmon/tuna, squid/octopus, milk and pizza are followed'
   assert.deepEqual(classifyProduct('Pragolaktos Mléko trvanlivé'), { category: 'milk', kind: 'uht' })
   assert.deepEqual(classifyProduct('Dr.Oetker Pizza Ristorante', 'Prosciutto'), { category: 'pizza', kind: 'pizza' })
 
-  for (const name of ['Vodňanské kuřecí párky', 'Giana Tuňákový salát', 'Krajanka Kefírové mléko', 'Felix s lososem', 'Těsto na pizzu', 'Vepřová plec', 'Chobotnice plyšová', 'Salát s kalamáry']) {
+  for (const name of ['Vodňanské kuřecí párky', 'Giana Tuňákový salát', 'Krajanka Kefírové mléko', 'Felix s lososem', 'Těsto na pizzu', 'Hovězí vývar', 'Chobotnice plyšová', 'Salát s kalamáry']) {
     assert.equal(classifyProduct(name), null, name)
   }
 })
@@ -110,7 +155,10 @@ test('Kaufland offers skip non-food sections and respect section sale dates', ()
   const data = {
     component: 'OfferTemplate',
     props: { offerData: { cycles: [{ categories: [
-      section('01_Maso__drůbež__uzeniny', [item('1', 'K-Purland', { subtitle: 'Kuře bez drobů\nbalené', formattedOldPrice: '89,90', loyaltyFormattedPrice: '8,90' })]),
+      section('01_Maso__drůbež__uzeniny', [
+        item('1', 'K-Purland', { subtitle: 'Kuře bez drobů\nbalené', formattedOldPrice: '89,90', loyaltyFormattedPrice: '8,90' }),
+        item('4', 'Krůta s droby', { subtitle: 'mražená', price: 407.6, unit: 'cena za 1 kg', formattedBasePrice: '(=1 kg 119,89)' }),
+      ]),
       section('09_Drogerie__dětská_výživa_a_péče__krmiva', [item('2', 'Krmivo s kuřecím')]),
       section('CZ261211S', [item('2', 'Krmivo s kuřecím'), item('3', 'Kuřecí křídla')], { salesFrom: '2026-12-11', salesTo: '2026-12-13' }),
     ] }] } },
@@ -119,9 +167,12 @@ test('Kaufland offers skip non-food sections and respect section sale dates', ()
 
   const offers = parseKauflandPage(html)
 
-  assert.deepEqual(offers.map((entry) => entry.name.trim()), ['K-Purland Kuře bez drobů', 'Kuřecí křídla'])
+  assert.deepEqual(offers.map((entry) => entry.name.trim()), ['K-Purland Kuře bez drobů', 'Krůta s droby mražená', 'Kuřecí křídla'])
+  // A whole turkey priced per piece although listed "cena za 1 kg": its weight comes from the base price.
+  assert.deepEqual([offers[1].quantityText, offers[1].packageText], ['3400 g', 'kus cca 3,4 kg'])
+  assert.equal(toDeal(offers[1]).unitPrice, 119.88)
   assert.deepEqual([offers[0].detail, offers[0].oldPrice, offers[0].loyaltyPrice], ['balené', 89.9, 8.9])
-  assert.deepEqual([offers[1].validFrom, offers[1].validTo], ['2026-12-11', '2026-12-13'])
+  assert.deepEqual([offers[2].validFrom, offers[2].validTo], ['2026-12-11', '2026-12-13'])
 })
 
 test('Lidl offers come from the product tiles embedded in a category page', () => {
