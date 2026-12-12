@@ -1,7 +1,11 @@
 import { toDeal } from './classify.mjs'
-import { getText } from './http.mjs'
+import { getText, httpGet } from './http.mjs'
+import { readPdfPages } from './pdf.mjs'
+import { parsePennyLeafletPage, parsePennyValidity } from './pennyLeaflet.mjs'
 
 export const SOURCE_URL = 'https://www.penny.cz/category/vsechny-akce-99000000'
+const LEAFLETS_URL = 'https://www.penny.cz/letaky'
+const LEAFLET_HOST = 'https://files.rewe.co.at/PennyIntLeaflet/CZ'
 
 // Nuxt serializes its server-rendered state as an array of references.
 function decodeNuxt(values, index, cache = new Map()) {
@@ -65,6 +69,65 @@ export function pennyOffer(product) {
   }
 }
 
+/** Folder names of the leaflets linked from penny.cz/letaky, such as "09_12_2026_ls". */
+export function pennyLeafletFolders(html) {
+  const folders = [...html.matchAll(/PennyIntLeaflet(?:\/|\\u002F)CZ(?:\/|\\u002F)(\d{2}_\d{2}_\d{4}_ls)\b/g)].map((match) => match[1])
+  return [...new Set(folders)]
+}
+
+/** Validity of each page: the page's own dates when it states one range, else the leaflet's usual range. */
+export function pennyPageValidity(pages, folder) {
+  const [, day, month, year] = /^(\d{2})_(\d{2})_(\d{4})/.exec(folder)
+  const perPage = pages.map((page) => parsePennyValidity(page.items.map((item) => item.s).join(' '), year))
+  const counts = new Map()
+  for (const ranges of perPage) for (const range of ranges) {
+    const key = `${range.validFrom}|${range.validTo}`
+    counts.set(key, (counts.get(key) ?? 0) + 1)
+  }
+  const usual = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0].split('|')
+  const start = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)))
+  const fallback = { validFrom: start.toISOString().slice(0, 10), validTo: new Date(start.getTime() + 6 * 86400000).toISOString().slice(0, 10) }
+  const leaflet = usual ? { validFrom: usual[0], validTo: usual[1] } : fallback
+  return perPage.map((ranges) => ranges.length === 1 ? ranges[0] : leaflet)
+}
+
+/**
+ * The printed leaflet holds many more offers than the online list (meat and fish often only there).
+ * It has no machine-readable prices, so they are read from the PDF's text layout; see pennyLeaflet.mjs.
+ */
+export async function scrapePennyLeaflets() {
+  const folders = pennyLeafletFolders(await getText(LEAFLETS_URL))
+  if (folders.length === 0) throw new Error('Na webu Penny není odkaz na leták.')
+  const offers = []
+  for (const folder of folders) {
+    const base = `${LEAFLET_HOST}/${folder}`
+    const title = /FBInit\.TITLE\s*=\s*"([^"]+)"/.exec(await getText(`${base}/`))?.[1] ?? folder.replace(/_ls$/, '')
+    const pdf = await httpGet(`${base}/files/assets/common/downloads/${encodeURIComponent(title)}.pdf`, { accept: 'application/pdf' })
+    if (pdf.status !== 200) throw new Error(`PDF letáku Penny vrátilo HTTP ${pdf.status}.`)
+    const pages = await readPdfPages(pdf.body)
+    const validity = pennyPageValidity(pages, folder)
+    pages.forEach((page, index) => {
+      for (const offer of parsePennyLeafletPage(page.items)) {
+        offers.push({
+          store: 'penny',
+          name: offer.name,
+          detail: offer.detail,
+          quantityText: offer.quantityText,
+          packageText: offer.packageText,
+          price: offer.price,
+          oldPrice: offer.oldPrice,
+          loyaltyPrice: offer.loyaltyPrice,
+          ...validity[index],
+          url: `${base}/${page.number}/`,
+          // Read from the leaflet's layout, so the price is worth checking on the leaflet page.
+          estimated: true,
+        })
+      }
+    })
+  }
+  return offers
+}
+
 export async function scrapePenny() {
   const first = parsePennyPage(await getText(SOURCE_URL))
   const products = [...first.products]
@@ -73,5 +136,20 @@ export async function scrapePenny() {
     if (next.pages !== first.pages || next.products.length === 0) throw new Error('Nabídka Penny se během čtení změnila.')
     products.push(...next.products)
   }
-  return { offersSeen: products.length, deals: products.map(pennyOffer).map(toDeal).filter(Boolean) }
+  const online = products.map(pennyOffer).map(toDeal).filter(Boolean)
+
+  // The online offers stand on their own; a leaflet that cannot be read only leaves its offers out.
+  let leafletOffers = []
+  try {
+    leafletOffers = await scrapePennyLeaflets()
+  } catch (error) {
+    console.warn(`::warning::Penny: leták se nepodařilo přečíst (${error.message}). Zůstávají jen online akce.`)
+  }
+  return { offersSeen: products.length + leafletOffers.length, deals: mergePennyDeals(online, leafletOffers.map(toDeal).filter(Boolean)) }
+}
+
+/** Leaflet deals that the online list already has (same category and price) are left out. */
+export function mergePennyDeals(online, leaflet) {
+  return [...online, ...leaflet.filter((deal) =>
+    !online.some((known) => known.category === deal.category && known.price === deal.price))]
 }

@@ -5,6 +5,8 @@ import { parseLeafletPage, parseLeafletValidity } from '../scripts/deals/albertL
 import { classifyProduct, toDeal } from '../scripts/deals/classify.mjs'
 import { parseKauflandPage } from '../scripts/deals/kaufland.mjs'
 import { parseLidlPage } from '../scripts/deals/lidl.mjs'
+import { mergePennyDeals, pennyLeafletFolders, pennyPageValidity } from '../scripts/deals/penny.mjs'
+import { parsePennyLeafletPage, parsePennyValidity } from '../scripts/deals/pennyLeaflet.mjs'
 
 async function leafletPage(number) {
   const items = JSON.parse(await readFile(new URL(`./fixtures/albert-page-${number}.json`, import.meta.url), 'utf8'))
@@ -126,4 +128,57 @@ test('Lidl offers come from the product tiles embedded in a category page', () =
     ['Kuřecí zadní čtvrtky', 'cena za 1 kg', 25, '2026-12-14', '2026-12-24', 'https://www.lidl.cz/p/kureci-zadni-ctvrtky/p1'],
   )
   assert.deepEqual([butter.quantityText, butter.oldPrice, butter.discountPercent], ['250 g', 39.9, 38])
+})
+
+async function pennyLeaflet() {
+  return JSON.parse(await readFile(new URL('./fixtures/penny-leaflet-pages.json', import.meta.url), 'utf8'))
+}
+
+test('Penny leaflet badges are paired with their products', async () => {
+  const pages = new Map((await pennyLeaflet()).map((page) => [page.number, new Map(parsePennyLeafletPage(page.items).map((offer) => [offer.name, offer]))]))
+  const pick = (page, name, ...keys) => keys.map((key) => pages.get(page).get(name)?.[key])
+
+  // Sold by weight with the price per 100 g on the badge, confirmed by "cena za 1 kg 199 Kč".
+  assert.deepEqual(pick(1, 'LOSOS FILET S KŮŽÍ', 'price', 'quantityText', 'verified'), [19.9, '100 g', true])
+  // No unit price to confirm it: paired by position, like the confirmed badges on the page.
+  assert.deepEqual(pick(1, 'KUŘECÍ PRSA S KOSTÍ', 'price', 'oldPrice', 'quantityText', 'verified'), [89.9, 139.9, '1000 g', false])
+  assert.deepEqual(pick(7, 'ČERSTVÉ MLÉKO 1,5% KARLOVA KORUNA', 'price', 'oldPrice', 'quantityText'), [17.9, 21.9, '1000 ml'])
+  assert.deepEqual(pick(7, 'MLÉKO ACIDOFILNÍ KARLOVA KORUNA', 'price', 'verified'), [25.9, true])
+  // The unit price is per drained weight, which tells which badge belongs to the tuna.
+  assert.deepEqual(pick(14, 'TUŇÁK STEAK MARINNA', 'price', 'oldPrice', 'quantityText'), [32.9, 49.9, '140 g'])
+  // "Super Cena!" badge to the right of the text; the badge on the left belongs to the ice cream.
+  assert.deepEqual(pick(9, 'PIZZA', 'price', 'quantityText', 'packageText'), [29.9, '275 g', '275/305 g'])
+  // A PENNY Karta badge shows the card price; the regular price is printed under it.
+  assert.deepEqual(pick(9, 'BROKOLICE MRAZIVÁ ČERSTVOST', 'price', 'loyaltyPrice', 'detail'), [29.9, 19.9, 'mražená | 450 g (běžně za 66,44 Kč)'])
+
+  const deal = toDeal({ store: 'penny', ...pages.get(1).get('KUŘECÍ PRSA S KOSTÍ'), url: 'https://example.test', estimated: true })
+  assert.deepEqual([deal.category, deal.kind, deal.unitPrice, deal.estimated], ['chicken', 'breast', 89.9, true])
+})
+
+test('Penny leaflet: an ambiguous badge is left out rather than guessed', async () => {
+  const [page] = await pennyLeaflet()
+  // Two products, no unit price and badges in an unusual place: no pair beats a wrong pair.
+  assert.equal(parsePennyLeafletPage(page.items).some((offer) => offer.name === 'KÁVA JIHLAVANKA STANDARD'), false)
+})
+
+test('Penny leaflet links, validity and merging with online offers', async () => {
+  assert.deepEqual(pennyLeafletFolders('href="https://files.rewe.co.at/PennyIntLeaflet/CZ/09_12_2026_ls" "https:\\u002F\\u002Ffiles.rewe.co.at\\u002FPennyIntLeaflet\\u002FCZ\\u002F09_12_2026_ls"'), ['09_12_2026_ls'])
+  assert.deepEqual(parsePennyValidity('Nabídka platná od středy 9. 12. do úterý 15. 12. 2026 Platnost: 9. 12. – 15. 12.', '2026'),
+    [{ validFrom: '2026-12-09', validTo: '2026-12-15' }])
+  assert.deepEqual(parsePennyValidity('Nabídka platná od středy 30. 12. do úterý 5. 1. 2027', '2026'), [{ validFrom: '2026-12-30', validTo: '2027-01-05' }])
+
+  const page = (text) => ({ items: [{ s: text }] })
+  const validity = pennyPageValidity([
+    page('Nabídka platná od středy 9. 12. do úterý 15. 12. 2026'),
+    page('Nabídka platí od pondělí 14. 12. do úterý 15. 12. 2026'),
+    page('Nabídka platná od středy 9. 12. do neděle 13. 12. 2026 Nabídka platná od středy 9. 12. do úterý 15. 12. 2026'),
+    page('bez data'),
+    page('Platnost: 9. 12. – 15. 12.'),
+  ], '09_12_2026_ls')
+  assert.deepEqual(validity.map((range) => range.validTo), ['2026-12-15', '2026-12-15', '2026-12-15', '2026-12-15', '2026-12-15'])
+  assert.equal(validity[1].validFrom, '2026-12-14')
+
+  const online = [{ category: 'milk', price: 17.9, name: 'Mléko čerstvé' }]
+  const leaflet = [{ category: 'milk', price: 17.9, name: 'ČERSTVÉ MLÉKO' }, { category: 'chicken', price: 89.9, name: 'KUŘECÍ PRSA' }]
+  assert.deepEqual(mergePennyDeals(online, leaflet).map((deal) => deal.name), ['Mléko čerstvé', 'KUŘECÍ PRSA'])
 })

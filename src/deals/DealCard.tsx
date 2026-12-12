@@ -44,13 +44,13 @@ export function DealCard({ deal, today, best }: { deal: Deal; today: string; bes
         </p>
       )}
       {deal.estimated && (
-        <p className="deal-estimated" title="Cena byla k produktu přiřazena podle polohy na stránce letáku.">
+        <p className="deal-estimated" title="Cena byla k produktu přiřazena automaticky podle rozložení stránky letáku.">
           Cena přečtena z letáku automaticky, ověř ji v letáku.
         </p>
       )}
 
       <a className="deal-link" href={deal.url} target="_blank" rel="noreferrer">
-        {store?.linkLabel} <span aria-hidden="true">↗</span>
+        {deal.estimated ? 'Otevřít stranu letáku' : store?.linkLabel} <span aria-hidden="true">↗</span>
       </a>
     </article>
   )

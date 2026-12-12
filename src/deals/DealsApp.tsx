@@ -229,7 +229,7 @@ export function DealsApp() {
           hypermarkety; u označených položek si cenu ověř přímo v letáku.
         </p>
         <p>
-          Penny zahrnuje veřejné online akce, nikoli nutně celý leták. Makro zahrnuje pouze veřejný leták
+          Penny zahrnuje veřejné online akce a k nim položky automaticky přečtené z tištěného letáku (ty si ověř v letáku). Makro zahrnuje pouze veřejný leták
           Nonstop nízké ceny; ceny jsou s DPH, automaticky přečtené a je třeba je ověřit. Nákup v Makru vyžaduje registraci.
         </p>
       </footer>
