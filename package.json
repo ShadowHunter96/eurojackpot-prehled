@@ -7,8 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "test": "node --test tests/drawAnalysis.test.ts",
+    "test": "node --test \"tests/*.test.*\"",
     "update-data": "node scripts/update-draws.mjs",
+    "update-deals": "node scripts/update-deals.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -21,6 +22,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "oxlint": "^1.94.0",
+    "pdfjs-dist": "^6.5.438",
     "typescript": "~7.0.2",
     "vite": "^8.4.0"
   }

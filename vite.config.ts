@@ -6,6 +6,14 @@ export default defineConfig({
   // Relative asset paths let the same build run under any GitHub Pages sub-path.
   base: './',
   plugins: [react()],
+  build: {
+    rollupOptions: {
+      input: {
+        main: 'index.html',
+        deals: 'supermarkety-slevy/index.html',
+      },
+    },
+  },
   server: {
     proxy: {
       '/api': 'http://localhost:8080',

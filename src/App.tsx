@@ -104,6 +104,7 @@ function App() {
           <a href="#vysledky">Výsledky</a>
           <a href="#statistiky">Statistiky</a>
           <a href="#kontrola">Kontrola kombinace</a>
+          <a href="supermarkety-slevy/">Slevy v supermarketech</a>
         </nav>
         {canSync && (
           <button className="button button-outline sync-button" onClick={refreshFromAllwyn} disabled={syncing}>

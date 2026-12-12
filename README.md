@@ -9,7 +9,7 @@ React dashboard výsledků Eurojackpotu. Výsledky pocházejí z veřejného web
 
 Workflow [`.github/workflows/pages.yml`](./.github/workflows/pages.yml) web sestaví a zveřejní při každém pushi do větve `main`. V repozitáři musí být v **Settings → Pages → Source** zvoleno **GitHub Actions**.
 
-Stejný workflow se spouští i podle plánu po úterním a pátečním losování: stáhne nová losování, uloží je do `public/data/draws.json` a web znovu zveřejní. Ručně jde spustit v záložce **Actions** tlačítkem **Run workflow**.
+Stejný workflow se spouští i podle plánu po úterním a pátečním losování: stáhne nová losování, uloží je do `public/data/draws.json` a web znovu zveřejní. Ve středu a v sobotu ráno navíc obnoví slevy v supermarketech. Ručně jde spustit v záložce **Actions** tlačítkem **Run workflow**.
 
 Kdyby Allwyn stahování z GitHubu blokoval, workflow skončí chybou a data se dají doplnit z vlastního počítače:
 
@@ -27,6 +27,18 @@ npm install
 npm run build
 npm run preview
 ```
+
+## Slevy v supermarketech
+
+Stránka [`/supermarkety-slevy`](./supermarkety-slevy/index.html) porovnává akční ceny kuřete, lososa a tuňáka, mléka a pizzy v Lidlu, Kauflandu a Albertu. Ceny přepočítává na stejnou jednotku (kg, 100 g, litr) a zvýrazňuje nejnižší cenu i výši slevy. Čte soubor `public/data/deals.json`, který vytváří `npm run update-deals`:
+
+- **Lidl:** stránky kategorií potravin s aktuální a nadcházející nabídkou. Vyhledávání Lidl robotům v `robots.txt` zakazuje, proto se nepoužívá.
+- **Kaufland:** stránka s nabídkou aktuálního týdne.
+- **Albert:** nemá e-shop ani strojově čitelné nabídky, takže se ceny čtou z PDF letáku pro hypermarkety podle rozložení textu na stránce ([`albertLayout.mjs`](./scripts/deals/albertLayout.mjs)). Cena se k produktu přiřadí podle vytištěné jednotkové ceny, a kde ji leták neuvádí, podle polohy. Takové položky jsou na webu označené a odkazují na stranu letáku, kde se dají ověřit.
+
+Slevy se obnovují automaticky ve středu a v sobotu ráno (stejný workflow jako losování) a při ručním spuštění workflow. Obchod, který se nepodaří načíst, si na webu ponechá poslední uložené nabídky a běh workflow skončí chybou, aby o tom přišlo upozornění.
+
+Které produkty se sledují a jak se třídí, určují pravidla v [`classify.mjs`](./scripts/deals/classify.mjs).
 
 ## Lokální spuštění se Spring Bootem
 

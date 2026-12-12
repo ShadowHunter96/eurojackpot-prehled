@@ -6,6 +6,8 @@ on:
   schedule:
     # Eurojackpot se losuje v úterý a v pátek večer; výhry bývají spočítané až během noci.
     - cron: '30 22 * * 2,5'
+    # Ranní běh ve středu a v sobotu navíc obnovuje slevy v supermarketech: ve středu začíná
+    # nový leták Kauflandu a Albertu, v sobotu už Lidl zveřejňuje nabídku od pondělí.
     - cron: '30 6 * * 3,6'
   workflow_dispatch:
 
@@ -18,31 +20,51 @@ concurrency:
 
 jobs:
   update-data:
-    name: Stáhnout nová losování
+    name: Stáhnout nová data
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     outputs:
       changed: ${{ steps.commit.outputs.changed }}
+      deals: ${{ steps.deals.outcome }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: node scripts/update-draws.mjs
+      - run: npm ci
+      - name: Losování Eurojackpotu
+        run: node scripts/update-draws.mjs
+      - name: Slevy v supermarketech
+        id: deals
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '30 6 * * 3,6'
+        # A store that cannot be read must not block the draws or the offers that were read.
+        continue-on-error: true
+        run: node scripts/update-deals.mjs
       - id: commit
         run: |
-          if git diff --quiet -- public/data/draws.json; then
+          git add public/data
+          if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add public/data/draws.json
-            git commit -m "Aktualizace výsledků losování"
+            git commit -m "Aktualizace dat"
             git push
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
+
+  deals-status:
+    name: Kontrola načtení slev
+    needs: update-data
+    if: needs.update-data.outputs.deals == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      # Fails the run so that GitHub sends a notification; the web is still published.
+      - run: |
+          echo "::error::Slevy z některého obchodu se nepodařilo načíst. Podrobnosti jsou v kroku 'Slevy v supermarketech'."
+          exit 1
 
   deploy:
     name: Sestavit a zveřejnit web

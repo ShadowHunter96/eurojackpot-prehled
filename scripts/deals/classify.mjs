@@ -1,0 +1,104 @@
+// Decides which offers belong on the page (chicken, salmon/tuna, milk, pizza) and makes them comparable.
+import { parseQuantity, roundPrice } from './units.mjs'
+
+/** What each category is compared by: price per `amount` of `unit`. */
+export const COMPARISON = {
+  chicken: { unit: 'g', amount: 1000, label: 'kg' },
+  fish: { unit: 'g', amount: 100, label: '100 g' },
+  milk: { unit: 'ml', amount: 1000, label: 'l' },
+  pizza: { unit: 'g', amount: 100, label: '100 g' },
+}
+
+const NOT_FOOD = /krmiv|kapsick|granul|pamlsk|pro kock|pro psy|hrack|lego|\bsada\b|stavebnic|kosmetik|whiskas|felix|kitekat|sheba|purina|friskies|pedigree|chappi|propesko|dreamies/
+const PIZZA_EXCLUDED = /test[oa]|koreni\b|na pizzu|omack|mouk|kamen|krajec|panev|plech|kapsa|rohlik|stangl|baget|baguett|\bsnek|tycink|chips|krekr|drozd/
+const FISH_EXCLUDED = /salat|pomazank|remulad|pastik|sendvic|baget|wrap|sushi|\bolej\b/
+const MILK_EXCLUDED = /kefir|kondenz|zahust|susen|kokos|mandl|ovesn|sojov|ryzov|telov|pletov|opalov|cistic|kojeneck|pokracovac|batol|zakys|acidofil|ochucen|kakao|cokolad|banan|jahod|vanilk|podmasl|napoj|\brez\b/
+const CHICKEN_EXCLUDED = /park|sunk|salam|pastik|klobas|spekac|nuget|strips|kebab|gyros|vyvar|bujon|pomazank|konzerv|aspik|tlacenk|salat|baget|sendvic|wrap|polevka|burger|karbanat|smazen[aey]\b|obalovan|debrecin|sekan|rolad|uzen|hotov|instant|koreni\b|zalivk|chips|snack|zokej/
+const MIN_PIZZA_GRAMS = 200
+
+function normalize(text) {
+  return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
+}
+
+/**
+ * @returns {{ category: keyof typeof COMPARISON, kind: string } | null}
+ */
+export function classifyProduct(name, detail = '') {
+  const title = normalize(name)
+  const text = `${title} ${normalize(detail)}`
+  if (NOT_FOOD.test(text)) return null
+
+  if (/\bpizz/.test(title)) {
+    return PIZZA_EXCLUDED.test(text) ? null : { category: 'pizza', kind: 'pizza' }
+  }
+  if (/\blosos|\btunak/.test(title)) {
+    if (FISH_EXCLUDED.test(text)) return null
+    return { category: 'fish', kind: /\blosos/.test(title) ? 'salmon' : 'tuna' }
+  }
+  if (/\bmleko\b/.test(title)) {
+    if (MILK_EXCLUDED.test(text)) return null
+    return { category: 'milk', kind: /trvanliv/.test(text) ? 'uht' : /cerstv/.test(text) ? 'fresh' : 'other' }
+  }
+  if (/\bkur(e|eci|ata|at)\b/.test(title)) {
+    if (CHICKEN_EXCLUDED.test(text)) return null
+    const kind = /\bkur(e|ata|at)\b/.test(title) ? 'whole'
+      : /steh(n|en)|ctvrtk|\bpalick/.test(title) ? 'thighs'
+        : /prsa|prsni/.test(title) ? 'breast'
+          : /kridl/.test(title) ? 'wings'
+            : 'other'
+    return { category: 'chicken', kind }
+  }
+  return null
+}
+
+/**
+ * Builds a deal from a store offer, or returns null when the product is not one we follow or its
+ * package size cannot be compared (for example "cena za 1 kus").
+ * @param {{ store: string, name: string, detail?: string, quantityText: string, packageText?: string,
+ *   price: number, oldPrice?: number | null, discountPercent?: number | null, loyaltyPrice?: number | null,
+ *   validFrom?: string | null, validTo?: string | null, url: string, estimated?: boolean }} offer
+ */
+export function toDeal(offer) {
+  const name = offer.name.replace(/\s+/g, ' ').trim()
+  const detail = (offer.detail ?? '').replace(/\s+/g, ' ').trim()
+  const product = classifyProduct(name, detail)
+  if (!product || !(offer.price > 0)) return null
+
+  const comparison = COMPARISON[product.category]
+  const quantity = parseQuantity(offer.quantityText)
+  if (!quantity || quantity.unit !== comparison.unit) return null
+  if (product.category === 'pizza' && quantity.amount < MIN_PIZZA_GRAMS) return null
+
+  const perUnit = (price) => roundPrice(price / quantity.amount * comparison.amount)
+  const oldPrice = offer.oldPrice > offer.price ? offer.oldPrice : null
+  const loyaltyPrice = offer.loyaltyPrice > 0 && offer.loyaltyPrice < offer.price ? offer.loyaltyPrice : null
+  const computedDiscount = oldPrice === null ? null : Math.round((1 - offer.price / oldPrice) * 100)
+  return {
+    store: offer.store,
+    category: product.category,
+    kind: product.kind,
+    name,
+    detail,
+    packageText: (offer.packageText ?? '').replace(/\s+/g, ' ').trim(),
+    price: roundPrice(offer.price),
+    oldPrice,
+    discountPercent: offer.discountPercent > 0 ? offer.discountPercent : computedDiscount,
+    loyaltyPrice,
+    unitPrice: perUnit(offer.price),
+    loyaltyUnitPrice: loyaltyPrice === null ? null : perUnit(loyaltyPrice),
+    unitLabel: comparison.label,
+    validFrom: offer.validFrom ?? null,
+    validTo: offer.validTo ?? null,
+    url: offer.url,
+    estimated: offer.estimated === true,
+  }
+}
+
+/** Removes repeated offers (the same product printed on several leaflet pages or in several lists). */
+export function uniqueDeals(deals) {
+  const seen = new Set()
+  return deals.filter((deal) => {
+    const key = [deal.store, normalize(deal.name), deal.price, deal.validFrom, deal.validTo].join('|')
+    return !seen.has(key) && seen.add(key)
+  })
+}
