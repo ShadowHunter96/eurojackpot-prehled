@@ -661,6 +661,24 @@ body {
   border-radius: 80% 0 80% 0;
 }
 
+.store-logo-penny {
+  color: #fff;
+  background: #d5001c;
+}
+
+.store-logo-penny .store-logo-mark {
+  background: #ffe400;
+}
+
+.store-logo-makro {
+  color: #ffe400;
+  background: #143276;
+}
+
+.store-logo-makro .store-logo-mark {
+  background: #ffe400;
+}
+
 .deals-footer {
   margin-top: 44px;
   padding: 22px 0 calc(40px + env(safe-area-inset-bottom));

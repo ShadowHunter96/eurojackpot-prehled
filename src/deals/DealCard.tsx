@@ -44,7 +44,7 @@ export function DealCard({ deal, today, best }: { deal: Deal; today: string; bes
         </p>
       )}
       {deal.estimated && (
-        <p className="deal-estimated" title="Leták neuvádí jednotkovou cenu, takže cena byla k produktu přiřazena podle polohy na stránce.">
+        <p className="deal-estimated" title="Cena byla k produktu přiřazena podle polohy na stránce letáku.">
           Cena přečtena z letáku automaticky, ověř ji v letáku.
         </p>
       )}

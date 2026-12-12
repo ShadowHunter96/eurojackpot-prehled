@@ -7,6 +7,8 @@ import { scrapeAlbert, SOURCE_URL as ALBERT_URL } from './deals/albert.mjs'
 import { uniqueDeals } from './deals/classify.mjs'
 import { scrapeKaufland, SOURCE_URL as KAUFLAND_URL } from './deals/kaufland.mjs'
 import { scrapeLidl, SOURCE_URL as LIDL_URL } from './deals/lidl.mjs'
+import { scrapeMakro, SOURCE_URL as MAKRO_URL } from './deals/makro.mjs'
+import { scrapePenny, SOURCE_URL as PENNY_URL } from './deals/penny.mjs'
 
 const DATA_FILE = resolve(dirname(fileURLToPath(import.meta.url)), '../public/data/deals.json')
 const CATEGORY_ORDER = ['chicken', 'fish', 'seafood', 'milk', 'pizza']
@@ -14,6 +16,8 @@ const STORES = [
   { id: 'lidl', name: 'Lidl', sourceUrl: LIDL_URL, scrape: scrapeLidl },
   { id: 'kaufland', name: 'Kaufland', sourceUrl: KAUFLAND_URL, scrape: scrapeKaufland },
   { id: 'albert', name: 'Albert', sourceUrl: ALBERT_URL, scrape: scrapeAlbert },
+  { id: 'penny', name: 'Penny', sourceUrl: PENNY_URL, scrape: scrapePenny },
+  { id: 'makro', name: 'Makro', sourceUrl: MAKRO_URL, scrape: scrapeMakro },
 ]
 
 async function readPrevious() {

@@ -48,6 +48,8 @@ export const STORES: { id: StoreId; name: string; loyalty: string; linkLabel: st
   { id: 'lidl', name: 'Lidl', loyalty: 'Lidl Plus', linkLabel: 'Zobrazit v Lidlu' },
   { id: 'kaufland', name: 'Kaufland', loyalty: 'Kaufland Card', linkLabel: 'Otevřít nabídku Kauflandu' },
   { id: 'albert', name: 'Albert', loyalty: 'aplikací Můj Albert', linkLabel: 'Otevřít stranu letáku' },
+  { id: 'penny', name: 'Penny', loyalty: 'PENNY kartou', linkLabel: 'Zobrazit v Penny' },
+  { id: 'makro', name: 'Makro', loyalty: 'kartou Makro', linkLabel: 'Otevřít leták Makro' },
 ]
 
 export function todayIso(now = new Date()) {

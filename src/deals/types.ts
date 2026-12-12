@@ -1,4 +1,4 @@
-export type StoreId = 'lidl' | 'kaufland' | 'albert'
+export type StoreId = 'lidl' | 'kaufland' | 'albert' | 'penny' | 'makro'
 export type CategoryId = 'chicken' | 'fish' | 'seafood' | 'milk' | 'pizza'
 
 export type Deal = {

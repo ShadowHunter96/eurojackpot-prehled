@@ -30,11 +30,13 @@ npm run preview
 
 ## Slevy v supermarketech
 
-Stránka [`/supermarkety-slevy`](./supermarkety-slevy/index.html) porovnává akční ceny kuřete, lososa a tuňáka, kalamárů a chobotnice, mléka a pizzy v Lidlu, Kauflandu a Albertu. Ceny přepočítává na stejnou jednotku (kg, 100 g, litr) a zvýrazňuje nejnižší cenu i výši slevy. Má světlý a tmavý režim: výchozí se řídí nastavením zařízení a volba přepínačem se pamatuje v prohlížeči. Čte soubor `public/data/deals.json`, který vytváří `npm run update-deals`:
+Stránka [`/supermarkety-slevy`](./supermarkety-slevy/index.html) porovnává akční ceny kuřete, lososa a tuňáka, kalamárů a chobotnice, mléka a pizzy v Lidlu, Kauflandu, Albertu, Penny a Makru. Ceny přepočítává na stejnou jednotku (kg, 100 g, litr) a zvýrazňuje nejnižší cenu i výši slevy. Má světlý a tmavý režim: výchozí se řídí nastavením zařízení a volba přepínačem se pamatuje v prohlížeči. Čte soubor `public/data/deals.json`, který vytváří `npm run update-deals`:
 
 - **Lidl:** stránky kategorií potravin s aktuální a nadcházející nabídkou. Vyhledávání Lidl robotům v `robots.txt` zakazuje, proto se nepoužívá.
 - **Kaufland:** stránka s nabídkou aktuálního týdne.
 - **Albert:** nemá e-shop ani strojově čitelné nabídky, takže se ceny čtou z PDF letáku pro hypermarkety podle rozložení textu na stránce ([`albertLayout.mjs`](./scripts/deals/albertLayout.mjs)). Cena se k produktu přiřadí podle vytištěné jednotkové ceny, a kde ji leták neuvádí, podle polohy. Takové položky jsou na webu označené a odkazují na stranu letáku, kde se dají ověřit.
+- **Penny:** veřejná stránkovaná kategorie online akcí, která nemusí obsahovat všechny položky z letáku. Cenu s PENNY kartou zobrazuje zvlášť.
+- **Makro:** pouze veřejný leták Nonstop nízké ceny, nikoli všechny letáky. Ceny s DPH se z PDF přiřazují podle polohy a je nutné je ověřit v letáku. Nákup vyžaduje registraci; některé produkty se prodávají jen ve větších baleních.
 
 Slevy se obnovují automaticky ve středu a v sobotu ráno (stejný workflow jako losování) a při ručním spuštění workflow. Obchod, který se nepodaří načíst, si na webu ponechá poslední uložené nabídky a běh workflow skončí chybou, aby o tom přišlo upozornění.
 

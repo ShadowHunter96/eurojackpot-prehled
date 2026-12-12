@@ -82,7 +82,7 @@ export function DealsApp() {
 
       <main>
         <section className="deals-hero">
-          <p className="deals-eyebrow">Akční nabídky Lidlu, Kauflandu a Albertu</p>
+          <p className="deals-eyebrow">Akční nabídky Lidlu, Kauflandu, Albertu, Penny a Makra</p>
           <h1>Kde je teď <span>nejlevněji?</span></h1>
           <p className="deals-hero-text">
             Kuře, losos a tuňák, kalamáry a chobotnice, mléko a pizza v aktuálních akcích, přepočítané
@@ -209,6 +209,10 @@ export function DealsApp() {
         <p>
           Albert nemá nabídky ve strojově čitelné podobě, proto se jeho ceny čtou automaticky z letáku pro
           hypermarkety; u označených položek si cenu ověř přímo v letáku.
+        </p>
+        <p>
+          Penny zahrnuje veřejné online akce, nikoli nutně celý leták. Makro zahrnuje pouze veřejný leták
+          Nonstop nízké ceny; ceny jsou s DPH, automaticky přečtené a je třeba je ověřit. Nákup v Makru vyžaduje registraci.
         </p>
       </footer>
     </div>
