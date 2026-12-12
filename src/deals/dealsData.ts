@@ -4,7 +4,7 @@ export const CATEGORIES: { id: CategoryId; title: string; comparedBy: string; ki
   {
     id: 'chicken',
     title: 'Kuře',
-    comparedBy: 'cena za 1 kg',
+    comparedBy: 'cena za 1\u00a0kg',
     kinds: [
       { id: 'whole', label: 'Celé kuře' },
       { id: 'thighs', label: 'Stehna a čtvrtky' },
@@ -16,23 +16,32 @@ export const CATEGORIES: { id: CategoryId; title: string; comparedBy: string; ki
   {
     id: 'fish',
     title: 'Losos a tuňák',
-    comparedBy: 'cena za 100 g',
+    comparedBy: 'cena za 100\u00a0g',
     kinds: [
       { id: 'salmon', label: 'Losos' },
       { id: 'tuna', label: 'Tuňák' },
     ],
   },
   {
+    id: 'seafood',
+    title: 'Kalamáry a chobotnice',
+    comparedBy: 'cena za 100\u00a0g',
+    kinds: [
+      { id: 'squid', label: 'Kalamáry' },
+      { id: 'octopus', label: 'Chobotnice' },
+    ],
+  },
+  {
     id: 'milk',
     title: 'Mléko',
-    comparedBy: 'cena za 1 litr',
+    comparedBy: 'cena za 1\u00a0litr',
     kinds: [
       { id: 'uht', label: 'Trvanlivé' },
       { id: 'fresh', label: 'Čerstvé' },
       { id: 'other', label: 'Ostatní' },
     ],
   },
-  { id: 'pizza', title: 'Pizza', comparedBy: 'cena za 100 g', kinds: [] },
+  { id: 'pizza', title: 'Pizza', comparedBy: 'cena za 100\u00a0g', kinds: [] },
 ]
 
 export const STORES: { id: StoreId; name: string; loyalty: string; linkLabel: string }[] = [

@@ -1,15 +1,16 @@
-// Decides which offers belong on the page (chicken, salmon/tuna, milk, pizza) and makes them comparable.
+// Decides which offers belong on the page (chicken, salmon/tuna, squid/octopus, milk, pizza) and makes them comparable.
 import { parseQuantity, roundPrice } from './units.mjs'
 
 /** What each category is compared by: price per `amount` of `unit`. */
 export const COMPARISON = {
   chicken: { unit: 'g', amount: 1000, label: 'kg' },
   fish: { unit: 'g', amount: 100, label: '100 g' },
+  seafood: { unit: 'g', amount: 100, label: '100 g' },
   milk: { unit: 'ml', amount: 1000, label: 'l' },
   pizza: { unit: 'g', amount: 100, label: '100 g' },
 }
 
-const NOT_FOOD = /krmiv|kapsick|granul|pamlsk|pro kock|pro psy|hrack|lego|\bsada\b|stavebnic|kosmetik|whiskas|felix|kitekat|sheba|purina|friskies|pedigree|chappi|propesko|dreamies/
+const NOT_FOOD = /krmiv|kapsick|granul|pamlsk|pro kock|pro psy|hrack|plys|lego|\bsada\b|stavebnic|kosmetik|whiskas|felix|kitekat|sheba|purina|friskies|pedigree|chappi|propesko|dreamies/
 const PIZZA_EXCLUDED = /test[oa]|koreni\b|na pizzu|omack|mouk|kamen|krajec|panev|plech|kapsa|rohlik|stangl|baget|baguett|\bsnek|tycink|chips|krekr|drozd/
 const FISH_EXCLUDED = /salat|pomazank|remulad|pastik|sendvic|baget|wrap|sushi|\bolej\b/
 const MILK_EXCLUDED = /kefir|kondenz|zahust|susen|kokos|mandl|ovesn|sojov|ryzov|telov|pletov|opalov|cistic|kojeneck|pokracovac|batol|zakys|acidofil|ochucen|kakao|cokolad|banan|jahod|vanilk|podmasl|napoj|\brez\b/
@@ -34,6 +35,11 @@ export function classifyProduct(name, detail = '') {
   if (/\blosos|\btunak/.test(title)) {
     if (FISH_EXCLUDED.test(text)) return null
     return { category: 'fish', kind: /\blosos/.test(title) ? 'salmon' : 'tuna' }
+  }
+  // Squid is sold as kalamáry, kalmary, olihně or krakatice.
+  if (/\bkalam|\bkalmar|\bolih[ne]|\bkrakatic|\bchobotnic/.test(title)) {
+    if (FISH_EXCLUDED.test(text)) return null
+    return { category: 'seafood', kind: /\bchobotnic/.test(title) ? 'octopus' : 'squid' }
   }
   if (/\bmleko\b/.test(title)) {
     if (MILK_EXCLUDED.test(text)) return null

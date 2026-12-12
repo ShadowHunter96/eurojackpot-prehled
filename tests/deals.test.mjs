@@ -13,16 +13,19 @@ async function leafletPage(number) {
 
 const offer = (overrides) => ({ store: 'kaufland', name: 'Kuře bez drobů', quantityText: 'cena za 1 kg', price: 59.9, url: 'https://example.test', ...overrides })
 
-test('only raw chicken, salmon/tuna, milk and pizza are followed', () => {
+test('only raw chicken, salmon/tuna, squid/octopus, milk and pizza are followed', () => {
   assert.deepEqual(classifyProduct('K-Purland Kuře bez drobů', 'balené'), { category: 'chicken', kind: 'whole' })
   assert.deepEqual(classifyProduct('Kuřecí stehenní řízky'), { category: 'chicken', kind: 'thighs' })
   assert.deepEqual(classifyProduct('Kuřecí prsní řízky'), { category: 'chicken', kind: 'breast' })
   assert.deepEqual(classifyProduct('Kuřecí špalíčky XXL'), { category: 'chicken', kind: 'other' })
   assert.deepEqual(classifyProduct('Sun&Sea Tuňák'), { category: 'fish', kind: 'tuna' })
+  assert.deepEqual(classifyProduct('K-Gold Edition Chobotnice', '2 chapadla'), { category: 'seafood', kind: 'octopus' })
+  assert.deepEqual(classifyProduct('Kalamáry kroužky v těstíčku'), { category: 'seafood', kind: 'squid' })
+  assert.deepEqual(classifyProduct('Olihně čištěné, mražené'), { category: 'seafood', kind: 'squid' })
   assert.deepEqual(classifyProduct('Pragolaktos Mléko trvanlivé'), { category: 'milk', kind: 'uht' })
   assert.deepEqual(classifyProduct('Dr.Oetker Pizza Ristorante', 'Prosciutto'), { category: 'pizza', kind: 'pizza' })
 
-  for (const name of ['Vodňanské kuřecí párky', 'Giana Tuňákový salát', 'Krajanka Kefírové mléko', 'Felix s lososem', 'Těsto na pizzu', 'Vepřová plec']) {
+  for (const name of ['Vodňanské kuřecí párky', 'Giana Tuňákový salát', 'Krajanka Kefírové mléko', 'Felix s lososem', 'Těsto na pizzu', 'Vepřová plec', 'Chobotnice plyšová', 'Salát s kalamáry']) {
     assert.equal(classifyProduct(name), null, name)
   }
 })

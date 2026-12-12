@@ -4,6 +4,7 @@ import './deals.css'
 import { DealCard } from './DealCard'
 import { CATEGORIES, STORES, cheapestDeal, currentDeals, formatDay, formatOfferCount, formatPrice, isUpcoming, todayIso } from './dealsData'
 import { StoreLogo } from './StoreLogo'
+import { applyTheme, currentTheme } from './theme'
 import type { CategoryId, DealsData, StoreId } from './types'
 
 const ALL_KINDS = 'all'
@@ -13,6 +14,7 @@ export function DealsApp() {
   const [error, setError] = useState('')
   const [hiddenStores, setHiddenStores] = useState<StoreId[]>([])
   const [kinds, setKinds] = useState<Partial<Record<CategoryId, string>>>({})
+  const [theme, setTheme] = useState(currentTheme)
   const today = useMemo(() => todayIso(), [])
 
   useEffect(() => {
@@ -40,6 +42,12 @@ export function DealsApp() {
     setHiddenStores((current) => current.includes(store) ? current.filter((id) => id !== store) : [...current, store])
   }
 
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    applyTheme(next)
+    setTheme(next)
+  }
+
   return (
     <div className="deals-shell">
       <header className="deals-topbar">
@@ -47,10 +55,29 @@ export function DealsApp() {
           <span className="deals-brand-mark" aria-hidden="true">%</span>
           <span>Slevy <strong>v supermarketech</strong></span>
         </a>
-        <nav className="deals-nav" aria-label="Kategorie">
-          {CATEGORIES.map((category) => <a key={category.id} href={`#${category.id}`}>{category.title}</a>)}
-        </nav>
-        <a className="deals-back" href="../">Eurojackpot přehled <span aria-hidden="true">→</span></a>
+        <div className="deals-topbar-actions">
+          <button
+            type="button"
+            className="deals-theme-toggle"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Přepnout na světlý režim' : 'Přepnout na tmavý režim'}
+            title={theme === 'dark' ? 'Světlý režim' : 'Tmavý režim'}
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              {theme === 'dark' ? (
+                <>
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+                </>
+              ) : (
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+              )}
+            </svg>
+          </button>
+          <a className="deals-back" href="../">
+            Eurojackpot<span className="deals-back-extra"> přehled</span> <span aria-hidden="true">→</span>
+          </a>
+        </div>
       </header>
 
       <main>
@@ -58,8 +85,8 @@ export function DealsApp() {
           <p className="deals-eyebrow">Akční nabídky Lidlu, Kauflandu a Albertu</p>
           <h1>Kde je teď <span>nejlevněji?</span></h1>
           <p className="deals-hero-text">
-            Kuře, losos a tuňák, mléko a pizza v aktuálních akcích, přepočítané na stejnou jednotku,
-            aby šly ceny mezi obchody porovnat.
+            Kuře, losos a tuňák, kalamáry a chobotnice, mléko a pizza v aktuálních akcích, přepočítané
+            na stejnou jednotku, aby šly ceny mezi obchody porovnat.
           </p>
           <div className="deals-highlights">
             {CATEGORIES.map((category) => {
@@ -111,6 +138,17 @@ export function DealsApp() {
 
         {error && <div className="deals-alert" role="alert">{error}</div>}
         {!data && !error && <div className="deals-empty">Načítám nabídky…</div>}
+
+        {data && (
+          <nav className="deals-nav" aria-label="Kategorie">
+            {CATEGORIES.map((category) => (
+              <a key={category.id} href={`#${category.id}`}>
+                {category.title}
+                <span>{deals.filter((deal) => deal.category === category.id).length}</span>
+              </a>
+            ))}
+          </nav>
+        )}
 
         {data && CATEGORIES.map((category) => {
           const inCategory = deals.filter((deal) => deal.category === category.id)
