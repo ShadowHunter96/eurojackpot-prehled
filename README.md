@@ -30,7 +30,7 @@ npm run preview
 
 ## Slevy v supermarketech
 
-Stránka [`/supermarkety-slevy`](./supermarkety-slevy/index.html) porovnává akční ceny kuřete, lososa a tuňáka, kalamárů a chobotnice, mléka a pizzy v Lidlu, Kauflandu, Albertu, Penny a Makru. Ceny přepočítává na stejnou jednotku (kg, 100 g, litr) a zvýrazňuje nejnižší cenu i výši slevy. Má světlý a tmavý režim: výchozí se řídí nastavením zařízení a volba přepínačem se pamatuje v prohlížeči. Čte soubor `public/data/deals.json`, který vytváří `npm run update-deals`:
+Stránka [`/supermarkety-slevy`](./supermarkety-slevy/index.html) porovnává akční ceny kuřete, vnitřností (játra, srdce, žaludky, ledvinky, dršťky, jazyk), lososa a tuňáka, kalamárů a chobotnice, mléka a pizzy v Lidlu, Kauflandu, Albertu, Penny a Makru. Ceny přepočítává na stejnou jednotku (kg, 100 g, litr) a zvýrazňuje nejnižší cenu i výši slevy. Má světlý a tmavý režim: výchozí se řídí nastavením zařízení a volba přepínačem se pamatuje v prohlížeči. Čte soubor `public/data/deals.json`, který vytváří `npm run update-deals`:
 
 - **Lidl:** stránky kategorií potravin s aktuální a nadcházející nabídkou. Vyhledávání Lidl robotům v `robots.txt` zakazuje, proto se nepoužívá.
 - **Kaufland:** stránka s nabídkou aktuálního týdne.

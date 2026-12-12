@@ -15,6 +15,24 @@ async function leafletPage(number) {
 
 const offer = (overrides) => ({ store: 'kaufland', name: 'Kuře bez drobů', quantityText: 'cena za 1 kg', price: 59.9, url: 'https://example.test', ...overrides })
 
+test('raw offal of any animal gets its own category, processed liver products do not', () => {
+  assert.deepEqual(classifyProduct('Kuřecí játra 500 g'), { category: 'offal', kind: 'liver' })
+  assert.deepEqual(classifyProduct('KUŘECÍ JÁTRA'), { category: 'offal', kind: 'liver' })
+  assert.deepEqual(classifyProduct('Vepřová játra'), { category: 'offal', kind: 'liver' })
+  assert.deepEqual(classifyProduct('Kuřecí srdce'), { category: 'offal', kind: 'hearts' })
+  assert.deepEqual(classifyProduct('Kuřecí žaludky'), { category: 'offal', kind: 'gizzards' })
+  assert.deepEqual(classifyProduct('Vepřové ledvinky'), { category: 'offal', kind: 'other' })
+  assert.deepEqual(classifyProduct('Hovězí dršťky'), { category: 'offal', kind: 'other' })
+  assert.deepEqual(classifyProduct('Vepřový jazyk'), { category: 'offal', kind: 'other' })
+  assert.deepEqual(classifyProduct('Kuřecí prsa'), { category: 'chicken', kind: 'breast' })
+  assert.deepEqual(classifyProduct('Kuře bez drobů'), { category: 'chicken', kind: 'whole' })
+  assert.equal(classifyProduct('Krůta s droby mražená'), null)
+  for (const name of ['Játrová paštika', 'Kuřecí játrová paštika', 'Játrovky', 'Dršťková polévka', 'Fazole ledvinové', 'Játrové knedlíčky', 'Vepřová játra na cibulce s rýží', 'Dr. Oetker Srdíčka', 'Super srdíčka Emco']) {
+    assert.equal(classifyProduct(name), null, name)
+  }
+  assert.equal(toDeal(offer({ name: 'Kuřecí játra', quantityText: '500 g', price: 39.9 })).unitPrice, 79.8)
+})
+
 test('only raw chicken, salmon/tuna, squid/octopus, milk and pizza are followed', () => {
   assert.deepEqual(classifyProduct('K-Purland Kuře bez drobů', 'balené'), { category: 'chicken', kind: 'whole' })
   assert.deepEqual(classifyProduct('Kuřecí stehenní řízky'), { category: 'chicken', kind: 'thighs' })

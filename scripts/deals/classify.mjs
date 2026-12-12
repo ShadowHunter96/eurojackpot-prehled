@@ -1,9 +1,10 @@
-// Decides which offers belong on the page (chicken, salmon/tuna, squid/octopus, milk, pizza) and makes them comparable.
+// Decides which offers belong on the page (chicken, offal, salmon/tuna, squid/octopus, milk, pizza) and makes them comparable.
 import { parseQuantity, roundPrice } from './units.mjs'
 
 /** What each category is compared by: price per `amount` of `unit`. */
 export const COMPARISON = {
   chicken: { unit: 'g', amount: 1000, label: 'kg' },
+  offal: { unit: 'g', amount: 1000, label: 'kg' },
   fish: { unit: 'g', amount: 100, label: '100 g' },
   seafood: { unit: 'g', amount: 100, label: '100 g' },
   milk: { unit: 'ml', amount: 1000, label: 'l' },
@@ -15,6 +16,13 @@ const PIZZA_EXCLUDED = /test[oa]|koreni\b|na pizzu|omack|mouk|kamen|krajec|panev
 const FISH_EXCLUDED = /salat|pomazank|remulad|pastik|sendvic|baget|wrap|sushi|\bolej\b/
 const MILK_EXCLUDED = /kefir|kondenz|zahust|susen|kokos|mandl|ovesn|sojov|ryzov|telov|pletov|opalov|cistic|kojeneck|pokracovac|batol|zakys|acidofil|ochucen|kakao|cokolad|banan|jahod|vanilk|podmasl|napoj|\brez\b/
 const CHICKEN_EXCLUDED = /park|sunk|salam|pastik|klobas|spekac|nuget|strips|kebab|gyros|vyvar|bujon|pomazank|konzerv|aspik|tlacenk|salat|baget|sendvic|wrap|polevka|burger|karbanat|smazen[aey]\b|obalovan|debrecin|sekan|rolad|uzen|hotov|instant|koreni\b|zalivk|chips|snack|zokej/
+// Raw offal of any animal, named with the animal it comes from ("Srdíčka" alone are sweets or cereal).
+// "Kuře bez drobů" or "Krůta s droby" is a whole bird, and liver pâté, játrovky, liver dumplings, tripe
+// soup or ready meals are processed products: the adjective forms (játrová, dršťková) do not match,
+// CHICKEN_EXCLUDED and OFFAL_EXCLUDED drop the rest.
+const OFFAL = /\bjat(ra|er)\b|\bsrd(ce|ck|ic)|\bzaludk|\bledvin|\bdrst(ky|ek)\b|\bjazyk|(?<!(bez|s) )\bdrob(y|u)\b|\bplic(e|ky)?\b|\bbrzlik|\bmozec/
+const OFFAL_EXCLUDED = /fazol|polevk|\bryz|knedl|brambor|hranolk|testovin/
+const OFFAL_ANIMAL = /\bkur|\bvepr|\bhovez|\bkru[tc]|\bdrubez|\btelec|\bkachn|\bhus[ie]|\bjehne|\bkrali/
 const MIN_PIZZA_GRAMS = 200
 
 function normalize(text) {
@@ -44,6 +52,14 @@ export function classifyProduct(name, detail = '') {
   if (/\bmleko\b/.test(title)) {
     if (MILK_EXCLUDED.test(text)) return null
     return { category: 'milk', kind: /trvanliv/.test(text) ? 'uht' : /cerstv/.test(text) ? 'fresh' : 'other' }
+  }
+  if (OFFAL.test(title) && OFFAL_ANIMAL.test(title)) {
+    if (CHICKEN_EXCLUDED.test(text) || OFFAL_EXCLUDED.test(text)) return null
+    const kind = /\bjat(ra|er)\b/.test(title) ? 'liver'
+      : /\bsrd(ce|ck|ic)/.test(title) ? 'hearts'
+        : /\bzaludk/.test(title) ? 'gizzards'
+          : 'other'
+    return { category: 'offal', kind }
   }
   if (/\bkur(e|eci|ata|at)\b/.test(title)) {
     if (CHICKEN_EXCLUDED.test(text)) return null

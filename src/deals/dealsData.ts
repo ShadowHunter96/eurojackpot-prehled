@@ -14,6 +14,17 @@ export const CATEGORIES: { id: CategoryId; title: string; comparedBy: string; ki
     ],
   },
   {
+    id: 'offal',
+    title: 'Vnitřnosti',
+    comparedBy: 'cena za 1\u00a0kg',
+    kinds: [
+      { id: 'liver', label: 'Játra' },
+      { id: 'hearts', label: 'Srdce' },
+      { id: 'gizzards', label: 'Žaludky' },
+      { id: 'other', label: 'Ostatní' },
+    ],
+  },
+  {
     id: 'fish',
     title: 'Losos a tuňák',
     comparedBy: 'cena za 100\u00a0g',

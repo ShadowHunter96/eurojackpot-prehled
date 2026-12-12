@@ -95,7 +95,7 @@ export function DealsApp() {
           <p className="deals-eyebrow">Akční nabídky Lidlu, Kauflandu, Albertu, Penny a Makra</p>
           <h1>Kde je teď <span>nejlevněji?</span></h1>
           <p className="deals-hero-text">
-            Kuře, losos a tuňák, kalamáry a chobotnice, mléko a pizza v aktuálních akcích, přepočítané
+            Kuře, vnitřnosti, losos a tuňák, kalamáry a chobotnice, mléko a pizza v aktuálních akcích, přepočítané
             na stejnou jednotku, aby šly ceny mezi obchody porovnat.
           </p>
           <div className="deals-highlights">
