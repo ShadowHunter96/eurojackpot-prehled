@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import '../index.css'
 import './deals.css'
 import { DealCard } from './DealCard'
 import { CATEGORIES, STORES, cheapestDeal, currentDeals, formatDay, formatOfferCount, formatPrice, isUpcoming, todayIso } from './dealsData'
+import { offerStats, type PriceHistory } from './priceHistory'
+import { PriceHistoryPanel } from './PriceHistoryPanel'
 import { StoreLogo } from './StoreLogo'
 import { applyTheme, currentTheme } from './theme'
-import type { CategoryId, DealsData, StoreId } from './types'
+import type { CategoryId, Deal, DealsData, StoreId } from './types'
 
 const ALL_KINDS = 'all'
 
@@ -15,6 +17,10 @@ export function DealsApp() {
   const [hiddenStores, setHiddenStores] = useState<StoreId[]>([])
   const [kinds, setKinds] = useState<Partial<Record<CategoryId, string>>>({})
   const [theme, setTheme] = useState(currentTheme)
+  const [history, setHistory] = useState<PriceHistory | null>(null)
+  const [historyState, setHistoryState] = useState<'loading' | 'ready' | 'failed'>('loading')
+  const [openDeal, setOpenDeal] = useState<Deal | null>(null)
+  const closeHistory = useCallback(() => setOpenDeal(null), [])
   const today = useMemo(() => todayIso(), [])
 
   useEffect(() => {
@@ -32,6 +38,30 @@ export function DealsApp() {
       })
     return () => { cancelled = true }
   }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    fetch(new URL('../data/price-history.json', document.baseURI), { cache: 'no-cache' })
+      .then((response) => {
+        if (!response.ok) throw new Error(String(response.status))
+        return response.json() as Promise<PriceHistory>
+      })
+      .then((loaded) => {
+        if (!cancelled) {
+          setHistory(loaded)
+          setHistoryState('ready')
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setHistoryState('failed')
+      })
+    return () => { cancelled = true }
+  }, [])
+
+  const statsByDeal = useMemo(
+    () => new Map((data?.deals ?? []).map((deal) => [deal, history ? offerStats(deal, history) : null])),
+    [data, history],
+  )
 
   const deals = useMemo(
     () => currentDeals(data?.deals ?? [], today).filter((deal) => !hiddenStores.includes(deal.store)),
@@ -210,6 +240,8 @@ export function DealsApp() {
                       deal={deal}
                       today={today}
                       best={deal === best}
+                      stats={statsByDeal.get(deal) ?? null}
+                      onOpenHistory={setOpenDeal}
                     />
                   ))}
                 </div>
@@ -232,7 +264,20 @@ export function DealsApp() {
           Penny zahrnuje veřejné online akce a k nim položky automaticky přečtené z tištěného letáku (ty si ověř v letáku). Makro zahrnuje pouze veřejný leták
           Nonstop nízké ceny; ceny jsou s DPH, automaticky přečtené a je třeba je ověřit. Nákup v Makru vyžaduje registraci.
         </p>
+        <p>
+          Kliknutím na nabídku se otevře historie ceny: průměrná akční a běžná cena z minulých akcí a upozornění, když je
+          přeškrtnutá cena uměle navýšená nebo akce není levnější než obvykle.
+        </p>
       </footer>
+
+      {openDeal && (
+        <PriceHistoryPanel
+          deal={openDeal}
+          stats={offerStats(openDeal, history)}
+          historyState={historyState}
+          onClose={closeHistory}
+        />
+      )}
     </div>
   )
 }

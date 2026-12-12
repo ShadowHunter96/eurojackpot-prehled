@@ -42,6 +42,20 @@ Slevy se obnovují automaticky ve středu a v sobotu ráno (stejný workflow jak
 
 Které produkty se sledují a jak se třídí, určují pravidla v [`classify.mjs`](./scripts/deals/classify.mjs).
 
+### Historie cen: je to opravdu sleva?
+
+Obchody před akcí často zvednou „běžnou“ cenu, aby sleva vypadala větší. Proto si web vede historii cen v souboru `public/data/price-history.json`:
+
+- **Ukládání:** každý běh `npm run update-deals` přidá do historie nabídky, které právě načetl (nabídky obchodu, který se nepodařilo načíst, se nepřidávají). Workflow soubor commitne spolu s `deals.json` (`git add public/data`), takže se historie plní každou středu a sobotu ráno a při ručním spuštění.
+- **Produkt** se pozná podle obchodu, názvu (bez ohledu na velikost písmen a diakritiku) a velikosti balení. Ke každému akčnímu období se ukládá platnost, první a poslední den, kdy jsme ho viděli, akční cena, přeškrtnutá běžná cena, cena s kartou a jednotková cena.
+- **Bez dvojího počítání:** stejná akce viděná ve středu i v sobotu je v historii jednou (pozná se podle stejné platnosti; u akcí bez platnosti podle stejné ceny a odstupu nejvýš 8 dní). Akce starší než 2 roky se mažou.
+- **Statistiky** ([`priceHistory.ts`](./src/deals/priceHistory.ts)) porovnávají aktuální nabídku jen s minulými akcemi téhož produktu: průměrná akční a běžná cena, nejnižší a nejvyšší akční cena, počet minulých akcí a cena v poslední z nich.
+- **Upozornění:** *Uměle navýšená běžná cena*, když je přeškrtnutá cena o víc než 10 % nad mediánem běžné ceny z minulých akcí (panel ukáže i skutečnou slevu proti obvyklé ceně); *Není levnější než obvykle*, když akční cena není nižší než průměr minulých akcí; *Nejnižší cena v historii*, když je nižší než všechny dosavadní. Bez minulých akcí panel napíše „Zatím bez historie“.
+
+Kliknutím na kartu nabídky (nebo na „Historie ceny“) se otevře postranní panel se statistikami, grafem akční a běžné ceny a seznamem minulých akcí; na telefonu se vysune zespodu. Platí-li některé upozornění, je vidět i přímo na kartě.
+
+Historii jde doplnit ze všech verzí `deals.json` uložených v gitu: `node scripts/backfill-price-history.mjs` (už uložená období se nezdvojí).
+
 ## Lokální spuštění se Spring Bootem
 
 Požadavky: Node.js 22+, Java 21+ a Maven.

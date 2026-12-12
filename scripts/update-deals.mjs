@@ -1,4 +1,5 @@
 // Collects supermarket offers on chicken, beef, pork, turkey, offal, salmon/tuna, squid/octopus, milk and pizza into public/data/deals.json.
+// Every run also adds the offers it read to public/data/price-history.json.
 // Run with `npm run update-deals`. A store that cannot be read keeps its previously saved offers.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
@@ -9,6 +10,7 @@ import { scrapeKaufland, SOURCE_URL as KAUFLAND_URL } from './deals/kaufland.mjs
 import { scrapeLidl, SOURCE_URL as LIDL_URL } from './deals/lidl.mjs'
 import { scrapeMakro, SOURCE_URL as MAKRO_URL } from './deals/makro.mjs'
 import { scrapePenny, SOURCE_URL as PENNY_URL } from './deals/penny.mjs'
+import { readHistory, recordHistory } from './deals/historyFile.mjs'
 
 const DATA_FILE = resolve(dirname(fileURLToPath(import.meta.url)), '../public/data/deals.json')
 const CATEGORY_ORDER = ['chicken', 'beef', 'pork', 'turkey', 'offal', 'fish', 'seafood', 'milk', 'pizza']
@@ -33,12 +35,15 @@ const previous = await readPrevious()
 const now = new Date().toISOString()
 const stores = []
 const deals = []
+// Offers read in this run; offers kept from the previous run are not seen again.
+const freshDeals = []
 
 for (const { id, name, sourceUrl, scrape } of STORES) {
   try {
     const result = await scrape()
     if (result.offersSeen === 0) throw new Error('Stránka neobsahovala žádné nabídky.')
     deals.push(...result.deals)
+    freshDeals.push(...result.deals)
     stores.push({ id, name, sourceUrl, ok: true, fetchedAt: now })
     console.log(`${name}: ${result.offersSeen} nabídek, z toho ${result.deals.length} sledovaných.`)
   } catch (error) {
@@ -62,5 +67,7 @@ const lines = sorted.map((deal) => `    ${JSON.stringify(deal)}`).join(',\n')
 await mkdir(dirname(DATA_FILE), { recursive: true })
 await writeFile(DATA_FILE, `{\n  "generatedAt": ${JSON.stringify(now)},\n  "stores": ${JSON.stringify(stores)},\n  "deals": [\n${lines}\n  ]\n}\n`)
 console.log(`Uloženo ${sorted.length} nabídek.`)
+const history = await recordHistory(await readHistory(), uniqueDeals(freshDeals), now)
+console.log(`Historie cen: ${Object.keys(history.products).length} produktů.`)
 // The file is written either way; a non-zero exit only reports that some store could not be read.
 if (stores.some((store) => !store.ok)) process.exitCode = 1
