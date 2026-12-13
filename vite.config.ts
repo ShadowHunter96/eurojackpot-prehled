@@ -11,6 +11,7 @@ export default defineConfig({
       input: {
         main: 'index.html',
         deals: 'supermarkety-slevy/index.html',
+        flights: 'letenky/index.html',
       },
     },
   },

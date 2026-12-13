@@ -9,6 +9,8 @@ on:
     # Ranní běh ve středu a v sobotu navíc obnovuje slevy v supermarketech: ve středu začíná
     # nový leták Kauflandu a Albertu, v sobotu už Lidl zveřejňuje nabídku od pondělí.
     - cron: '30 6 * * 3,6'
+    # Letenky zlevňují a vyprodávají se každý den, proto se jejich ceny obnovují každé ráno.
+    - cron: '0 5 * * *'
   workflow_dispatch:
 
 permissions:
@@ -28,6 +30,7 @@ jobs:
     outputs:
       changed: ${{ steps.commit.outputs.changed }}
       deals: ${{ steps.deals.outcome }}
+      flights: ${{ steps.flights.outcome }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -42,6 +45,12 @@ jobs:
         # A store that cannot be read must not block the draws or the offers that were read.
         continue-on-error: true
         run: node scripts/update-deals.mjs
+      - name: Letenky z Prahy
+        id: flights
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 5 * * *'
+        # An airline that cannot be read keeps its last fares and must not block the rest.
+        continue-on-error: true
+        run: node scripts/update-flights.mjs
       - id: commit
         run: |
           git add public/data
@@ -64,6 +73,16 @@ jobs:
       # Fails the run so that GitHub sends a notification; the web is still published.
       - run: |
           echo "::error::Slevy z některého obchodu se nepodařilo načíst. Podrobnosti jsou v kroku 'Slevy v supermarketech'."
+          exit 1
+
+  flights-status:
+    name: Kontrola načtení letenek
+    needs: update-data
+    if: needs.update-data.outputs.flights == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::Ceny některé aerolinky se nepodařilo načíst. Podrobnosti jsou v kroku 'Letenky z Prahy'."
           exit 1
 
   deploy:

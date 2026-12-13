@@ -5,6 +5,7 @@ import { DealCard } from './DealCard'
 import { CATEGORIES, STORES, cheapestDeal, currentDeals, formatDay, formatOfferCount, formatPrice, isUpcoming, todayIso } from './dealsData'
 import { offerStats, type PriceHistory } from './priceHistory'
 import { PriceHistoryPanel } from './PriceHistoryPanel'
+import { SiteNav } from '../site/SiteNav'
 import { StoreLogo } from './StoreLogo'
 import { applyTheme, currentTheme } from './theme'
 import type { CategoryId, Deal, DealsData, StoreId } from './types'
@@ -114,9 +115,6 @@ export function DealsApp() {
               )}
             </svg>
           </button>
-          <a className="deals-back" href="../">
-            Eurojackpot<span className="deals-back-extra"> přehled</span> <span aria-hidden="true">→</span>
-          </a>
         </div>
       </header>
 
@@ -252,6 +250,7 @@ export function DealsApp() {
       </main>
 
       <footer className="deals-footer">
+        <SiteNav current="slevy" root="../" />
         <p>
           Ceny pocházejí z veřejných nabídek obchodů{data ? ` (stav k ${formatDay(data.generatedAt)})` : ''} a mohou se
           v jednotlivých prodejnách lišit. U balení s rozsahem hmotnosti se jednotková cena počítá z nejmenšího balení.

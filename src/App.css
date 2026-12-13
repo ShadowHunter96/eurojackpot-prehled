@@ -1086,6 +1086,7 @@
 .footer {
   display: flex;
   min-height: 58px;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 15px;
@@ -1094,7 +1095,11 @@
   font-size: 9px;
 }
 
-.footer > span:first-child {
+.footer > .site-nav {
+  color: #4e5b6d;
+}
+
+.footer > span:first-of-type {
   color: #4e5b6d;
   font-weight: 700;
 }

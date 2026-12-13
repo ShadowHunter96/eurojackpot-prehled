@@ -9,7 +9,7 @@ React dashboard výsledků Eurojackpotu. Výsledky pocházejí z veřejného web
 
 Workflow [`.github/workflows/pages.yml`](./.github/workflows/pages.yml) web sestaví a zveřejní při každém pushi do větve `main`. V repozitáři musí být v **Settings → Pages → Source** zvoleno **GitHub Actions**.
 
-Stejný workflow se spouští i podle plánu po úterním a pátečním losování: stáhne nová losování, uloží je do `public/data/draws.json` a web znovu zveřejní. Ve středu a v sobotu ráno navíc obnoví slevy v supermarketech. Ručně jde spustit v záložce **Actions** tlačítkem **Run workflow**.
+Stejný workflow se spouští i podle plánu po úterním a pátečním losování: stáhne nová losování, uloží je do `public/data/draws.json` a web znovu zveřejní. Ve středu a v sobotu ráno navíc obnoví slevy v supermarketech a každé ráno ceny letenek. Ručně jde spustit v záložce **Actions** tlačítkem **Run workflow**.
 
 Kdyby Allwyn stahování z GitHubu blokoval, workflow skončí chybou a data se dají doplnit z vlastního počítače:
 
@@ -55,6 +55,17 @@ Obchody před akcí často zvednou „běžnou“ cenu, aby sleva vypadala vět�
 Kliknutím na kartu nabídky (nebo na „Historie ceny“) se otevře postranní panel se statistikami, grafem akční a běžné ceny a seznamem minulých akcí; na telefonu se vysune zespodu. Platí-li některé upozornění, je vidět i přímo na kartě.
 
 Historii jde doplnit ze všech verzí `deals.json` uložených v gitu: `node scripts/backfill-price-history.mjs` (už uložená období se nezdvojí).
+
+## Letenky z Prahy
+
+Stránka [`/letenky`](./letenky/index.html) hledá nejlevnější jednosměrné lety z Prahy (PRG) do 300 Kč, last minute lety s odletem do 14 dnů a nejlevnější let do každé přímé destinace. Čte soubor `public/data/flights.json`, který vytváří `npm run update-flights`:
+
+- **Ryanair:** seznam přímých destinací z Prahy a pro každou destinaci a každý z 12 měsíců nejlevnější cena dne v CZK. Jsou to stejné JSON odpovědi, ze kterých se plní cenový kalendář na ryanair.com (`/api/views/locate/searchWidget/routes` a `/api/farfnd/v4/oneWayFares/…/cheapestPerDay`), takže není potřeba proklikávat kalendář v prohlížeči.
+- **Wizz Air:** mapa linek a cenový kalendář (`/Api/asset/map` a `/Api/search/timetable` po 30denních oknech na rok dopředu). API má v adrese verzi, která se mění s každým vydáním webu, proto se nejdřív přečte z wizzair.com. Uvádí se běžná cena, ne cena pro členy Wizz Discount Clubu.
+
+Ceny platí pro jednoho dospělého s malým příručním zavazadlem; lety s přestupem se vynechávají. Workflow ceny obnovuje každé ráno. Aerolinka, kterou se nepodaří načíst, si ponechá poslední uložené lety (jen ty, které ještě neodletěly) a běh workflow skončí chybou.
+
+Navigace mezi stránkami (Eurojackpot, Slevy, Letenky) je v patičce každé stránky ([`SiteNav.tsx`](./src/site/SiteNav.tsx)); hlavička ukazuje jen téma dané stránky.
 
 ## Lokální spuštění se Spring Bootem
 

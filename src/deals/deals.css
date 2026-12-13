@@ -145,26 +145,12 @@ body {
   border-radius: 50%;
 }
 
-.deals-back {
-  padding: 9px 14px;
-  color: var(--deals-muted);
-  background: var(--deals-paper);
-  border: 1px solid var(--deals-line);
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.deals-back:hover,
 .deals-theme-toggle:hover {
   color: var(--deals-ink);
   border-color: var(--deals-toggle-on);
 }
 
 .deals-theme-toggle:focus-visible,
-.deals-back:focus-visible,
 .deals-nav a:focus-visible,
 .deals-store-toggle:focus-visible,
 .deals-chip:focus-visible,
@@ -1084,13 +1070,11 @@ body.history-open {
 /* Fingers need bigger targets than a mouse pointer. */
 @media (pointer: coarse) {
   .deals-chip,
-  .deals-nav a,
-  .deals-back {
+  .deals-nav a {
     min-height: 44px;
   }
 
-  .deals-chip,
-  .deals-back {
+  .deals-chip {
     display: inline-flex;
     align-items: center;
     gap: 0.35em;
@@ -1131,15 +1115,6 @@ body.history-open {
 
   .deals-brand {
     font-size: 15px;
-  }
-
-  .deals-back {
-    padding-inline: 12px;
-    font-size: 13px;
-  }
-
-  .deals-back-extra {
-    display: none;
   }
 
   .deals-hero {

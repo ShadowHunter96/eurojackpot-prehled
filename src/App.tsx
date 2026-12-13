@@ -6,6 +6,7 @@ import { CombinationChecker } from './components/CombinationChecker'
 import { DrawHistory } from './components/DrawHistory'
 import { LatestDraw } from './components/LatestDraw'
 import { NumberStats } from './components/NumberStats'
+import { SiteNav } from './site/SiteNav'
 
 const PAGE_SIZE = 24
 
@@ -104,7 +105,6 @@ function App() {
           <a href="#vysledky">Výsledky</a>
           <a href="#statistiky">Statistiky</a>
           <a href="#kontrola">Kontrola kombinace</a>
-          <a href="supermarkety-slevy/">Slevy v supermarketech</a>
         </nav>
         {canSync && (
           <button className="button button-outline sync-button" onClick={refreshFromAllwyn} disabled={syncing}>
@@ -217,6 +217,7 @@ function App() {
       </main>
 
       <footer className="footer">
+        <SiteNav current="eurojackpot" root="./" />
         <span>Eurojackpot Přehled</span>
         <span>Statistika minulosti není předpověď budoucnosti.</span>
         <a href="https://www.allwyn.cz/loterie/eurojackpot/kontrola-a-vysledky" target="_blank" rel="noreferrer">Oficiální výsledky Allwyn ↗</a>
