@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { alertMail, newCheapFares } from '../scripts/flights/alert.mjs'
 import { monthStarts } from '../scripts/flights/http.mjs'
 import { parseRyanairDays, parseRyanairRoutes } from '../scripts/flights/ryanair.mjs'
 import { summarizeFares } from '../scripts/flights/summary.mjs'
@@ -86,4 +87,16 @@ test('summary keeps fares under the limit, last minute and the cheapest fare per
 
 test('month starts roll over the year', () => {
   assert.deepEqual(monthStarts('2026-12-13', 3), ['2026-12-01', '2027-01-01', '2027-02-01'])
+})
+
+test('alert lists only fares under the limit that were not there before', () => {
+  const fare = (to, date, price) => ({ carrier: 'ryanair', from: 'PRG', to, date, departure: `${date}T06:50`, arrival: null, price, currency: 'CZK', url: `https://example.test/${to}` })
+  const before = { maxPrice: 300, fares: [fare('BUD', '2027-01-16', 290)] }
+  const after = { maxPrice: 300, airports: { GDN: { name: 'Gdansk', countryCode: 'PL', country: 'Polsko' } }, fares: [fare('BUD', '2027-01-16', 280), fare('GDN', '2027-01-23', 244.8)] }
+  const fresh = newCheapFares(before, after)
+  assert.deepEqual(fresh.map((item) => item.to), ['GDN'])
+  assert.equal(newCheapFares(null, after).length, 2)
+  const mail = alertMail(fresh, after)
+  assert.equal(mail.subject, 'Letenky z Prahy: 1 nový let do 300 Kč')
+  assert.match(mail.body, /245 Kč · PRG → Gdansk \(Polsko\) · .*23\. 1\. 2027 v 06:50 · Ryanair\n  https:\/\/example\.test\/GDN/)
 })
