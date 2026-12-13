@@ -27,6 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      issues: write
     outputs:
       changed: ${{ steps.commit.outputs.changed }}
       deals: ${{ steps.deals.outcome }}
@@ -53,27 +54,21 @@ jobs:
         run: |
           cp public/data/flights.json "$RUNNER_TEMP/flights-before.json"
           node scripts/update-flights.mjs
-      # Announces fares under 300 Kč that the previous run did not have, so each fare is mailed once.
+      # Announces fares under 300 Kč that the previous run did not have, so each fare is announced once.
       - name: Nové letenky do 300 Kč
         id: flight-alert
         # Also after a partial failure: the airline that was read has fresh fares.
         if: steps.flights.outcome != 'skipped'
         run: node scripts/flight-alert.mjs "$RUNNER_TEMP/flights-before.json" public/data/flights.json "$RUNNER_TEMP/flight-alert.txt"
-      - name: E-mail o nových letenkách
+      # An issue assigned to the repository owner makes GitHub send a notification e-mail.
+      - name: Upozornění na nové letenky
         if: steps.flight-alert.outputs.count > 0
-        # Without SMTP secrets or with a mail server error the data are still saved and published.
+        # A failed notification must not stop saving and publishing the data.
         continue-on-error: true
-        uses: dawidd6/action-send-mail@v24
-        with:
-          server_address: ${{ secrets.SMTP_SERVER }}
-          server_port: ${{ secrets.SMTP_PORT }}
-          secure: ${{ secrets.SMTP_PORT == '465' }}
-          username: ${{ secrets.SMTP_USERNAME }}
-          password: ${{ secrets.SMTP_PASSWORD }}
-          from: Letenky z Prahy <${{ secrets.SMTP_USERNAME }}>
-          to: ${{ secrets.FLIGHT_ALERT_EMAIL }}
-          subject: ${{ steps.flight-alert.outputs.subject }}
-          body: file://${{ runner.temp }}/flight-alert.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ steps.flight-alert.outputs.subject }}
+        run: gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/flight-alert.txt" --assignee "${{ github.repository_owner }}"
       - id: commit
         run: |
           git add public/data

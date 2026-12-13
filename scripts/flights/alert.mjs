@@ -1,4 +1,4 @@
-// Which fares under the price limit are new since the last run, and the e-mail about them.
+// Which fares under the price limit are new since the last run, and the notification about them.
 
 const fareKey = (fare) => `${fare.carrier}|${fare.to}|${fare.date}`
 const CARRIER_NAMES = { ryanair: 'Ryanair', wizzair: 'Wizz Air' }
@@ -9,7 +9,7 @@ export function newCheapFares(before, after) {
   return (after.fares ?? []).filter((fare) => fare.price <= after.maxPrice && !known.has(fareKey(fare)))
 }
 
-export function alertMail(fares, data) {
+export function alertMessage(fares, data) {
   const dayFormat = new Intl.DateTimeFormat('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' })
   const lines = fares.map((fare) => {
     const airport = data.airports?.[fare.to]

@@ -65,7 +65,7 @@ Stránka [`/letenky`](./letenky/index.html) hledá nejlevnější jednosměrné 
 
 Ceny platí pro jednoho dospělého s malým příručním zavazadlem; lety s přestupem se vynechávají. Workflow ceny obnovuje každé ráno. Aerolinka, kterou se nepodaří načíst, si ponechá poslední uložené lety (jen ty, které ještě neodletěly) a běh workflow skončí chybou.
 
-**E-mailové upozornění:** po každém obnovení cen porovná [`flight-alert.mjs`](./scripts/flight-alert.mjs) nové `flights.json` s předchozím a na lety do 300 Kč, které tam předtím nebyly, pošle jeden e-mail (každý let jen jednou). Potřebuje v **Settings → Secrets and variables → Actions** tyto secrety: `SMTP_SERVER`, `SMTP_PORT` (465 pro SSL, 587 pro STARTTLS), `SMTP_USERNAME`, `SMTP_PASSWORD` a `FLIGHT_ALERT_EMAIL` (adresa, kam upozornění chodí). Bez nich se e-mail nepošle, ale data se uloží a web nasadí.
+**Upozornění:** po každém obnovení cen porovná [`flight-alert.mjs`](./scripts/flight-alert.mjs) nové `flights.json` s předchozím a na lety do 300 Kč, které tam předtím nebyly, založí workflow issue v repozitáři přiřazené vlastníkovi (každý let jen jednou). GitHub o něm pošle notifikaci na e-mail účtu; nic dalšího se nenastavuje.
 
 Navigace mezi stránkami (Eurojackpot, Slevy, Letenky) je v patičce každé stránky ([`SiteNav.tsx`](./src/site/SiteNav.tsx)); hlavička ukazuje jen téma dané stránky.
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { alertMail, newCheapFares } from '../scripts/flights/alert.mjs'
+import { alertMessage, newCheapFares } from '../scripts/flights/alert.mjs'
 import { monthStarts } from '../scripts/flights/http.mjs'
 import { parseRyanairDays, parseRyanairRoutes } from '../scripts/flights/ryanair.mjs'
 import { summarizeFares } from '../scripts/flights/summary.mjs'
@@ -96,7 +96,7 @@ test('alert lists only fares under the limit that were not there before', () => 
   const fresh = newCheapFares(before, after)
   assert.deepEqual(fresh.map((item) => item.to), ['GDN'])
   assert.equal(newCheapFares(null, after).length, 2)
-  const mail = alertMail(fresh, after)
-  assert.equal(mail.subject, 'Letenky z Prahy: 1 nový let do 300 Kč')
-  assert.match(mail.body, /245 Kč · PRG → Gdansk \(Polsko\) · .*23\. 1\. 2027 v 06:50 · Ryanair\n  https:\/\/example\.test\/GDN/)
+  const message = alertMessage(fresh, after)
+  assert.equal(message.subject, 'Letenky z Prahy: 1 nový let do 300 Kč')
+  assert.match(message.body, /245 Kč · PRG → Gdansk \(Polsko\) · .*23\. 1\. 2027 v 06:50 · Ryanair\n  https:\/\/example\.test\/GDN/)
 })
