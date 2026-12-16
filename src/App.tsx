@@ -7,6 +7,7 @@ import { DrawHistory } from './components/DrawHistory'
 import { LatestDraw } from './components/LatestDraw'
 import { NumberStats } from './components/NumberStats'
 import { SiteNav } from './site/SiteNav'
+import { SitePromo } from './site/SitePromo'
 
 const PAGE_SIZE = 24
 
@@ -114,6 +115,7 @@ function App() {
         )}
       </header>
 
+      <div className="promo-layout">
       <main id="home">
         <section className="hero">
           <div className="hero-copy">
@@ -215,9 +217,11 @@ function App() {
           </section>
         </div>
       </main>
+      <SitePromo />
+      </div>
 
       <footer className="footer">
-        <SiteNav current="eurojackpot" root="./" />
+        <SiteNav current="eurojackpot" />
         <span>Eurojackpot Přehled</span>
         <span>Statistika minulosti není předpověď budoucnosti.</span>
         <a href="https://www.allwyn.cz/loterie/eurojackpot/kontrola-a-vysledky" target="_blank" rel="noreferrer">Oficiální výsledky Allwyn ↗</a>

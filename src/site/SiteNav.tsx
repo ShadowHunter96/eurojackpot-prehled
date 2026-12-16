@@ -2,21 +2,19 @@ import './site-nav.css'
 
 export type SitePage = 'eurojackpot' | 'slevy' | 'letenky'
 
-// Paths relative to the site root; every page lives in its own folder (the overview in the root).
-const PAGES: { id: SitePage; path: string; title: string; description: string }[] = [
-  { id: 'eurojackpot', path: '', title: 'Eurojackpot přehled', description: 'Výsledky losování a statistiky čísel' },
-  { id: 'slevy', path: 'supermarkety-slevy/', title: 'Slevy v supermarketech', description: 'Nejlevnější akce v Lidlu, Kauflandu a dalších' },
-  { id: 'letenky', path: 'letenky/', title: 'Letenky z Prahy', description: 'Nejlevnější jednosměrné lety do 300 Kč' },
+// Every project is published from its own repository, so each has its own address.
+const PAGES: { id: SitePage; url: string; title: string; description: string }[] = [
+  { id: 'eurojackpot', url: 'https://shadowhunter96.github.io/eurojackpot-prehled/', title: 'Eurojackpot přehled', description: 'Výsledky losování a statistiky čísel' },
+  { id: 'slevy', url: 'https://shadowhunter96.github.io/supermarkety-slevy/', title: 'Slevy v supermarketech', description: 'Nejlevnější akce v Lidlu, Kauflandu a dalších' },
+  { id: 'letenky', url: 'https://shadowhunter96.github.io/letenky/', title: 'Letenky z Prahy', description: 'Nejlevnější jednosměrné lety do 300 Kč' },
 ]
 
 type Props = {
   current: SitePage
-  /** Relative path from the current page to the site root, such as './' or '../'. */
-  root: string
 }
 
-/** Links between the site's pages, shown in every page's footer. */
-export function SiteNav({ current, root }: Props) {
+/** Links between the projects, shown in every page's footer. */
+export function SiteNav({ current }: Props) {
   return (
     <nav className="site-nav" aria-label="Další stránky">
       <span className="site-nav-label">Další stránky</span>
@@ -29,7 +27,7 @@ export function SiteNav({ current, root }: Props) {
                 <span>{page.description}</span>
               </span>
             ) : (
-              <a className="site-nav-link" href={`${root}${page.path}`}>
+              <a className="site-nav-link" href={page.url}>
                 <strong>{page.title} <span aria-hidden="true">→</span></strong>
                 <span>{page.description}</span>
               </a>
