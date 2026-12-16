@@ -217,7 +217,7 @@ function App() {
           </section>
         </div>
       </main>
-      <SitePromo />
+      <SitePromo wide />
       </div>
 
       <footer className="footer">
