@@ -217,7 +217,7 @@ function App() {
       </main>
 
       <footer className="footer">
-        <SiteNav current="eurojackpot" root="./" />
+        <SiteNav current="eurojackpot" />
         <span>Eurojackpot Přehled</span>
         <span>Statistika minulosti není předpověď budoucnosti.</span>
         <a href="https://www.allwyn.cz/loterie/eurojackpot/kontrola-a-vysledky" target="_blank" rel="noreferrer">Oficiální výsledky Allwyn ↗</a>

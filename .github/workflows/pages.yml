@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
   schedule:
-    # Dvakrát denně (6:15 a 18:15 SEČ) se obnoví všechno: losování Eurojackpotu, slevy v supermarketech
-    # i ceny letenek. Ranní běh zachytí výhry z úterního a pátečního večerního losování.
+    # Dvakrát denně (6:15 a 18:15 SEČ) se stáhnou nová losování Eurojackpotu.
+    # Ranní běh zachytí výhry z úterního a pátečního večerního losování.
     - cron: '15 5,17 * * *'
   workflow_dispatch:
 
@@ -23,11 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      issues: write
     outputs:
       changed: ${{ steps.commit.outputs.changed }}
-      deals: ${{ steps.deals.outcome }}
-      flights: ${{ steps.flights.outcome }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -36,33 +33,6 @@ jobs:
       - run: npm ci
       - name: Losování Eurojackpotu
         run: node scripts/update-draws.mjs
-      - name: Slevy v supermarketech
-        id: deals
-        # A store that cannot be read must not block the draws or the offers that were read.
-        continue-on-error: true
-        run: node scripts/update-deals.mjs
-      - name: Letenky z Prahy
-        id: flights
-        # An airline that cannot be read keeps its last fares and must not block the rest.
-        continue-on-error: true
-        run: |
-          cp public/data/flights.json "$RUNNER_TEMP/flights-before.json"
-          node scripts/update-flights.mjs
-      # Announces fares under 300 Kč that the previous run did not have, so each fare is announced once.
-      - name: Nové letenky do 300 Kč
-        id: flight-alert
-        # Also after a partial failure: the airline that was read has fresh fares.
-        if: steps.flights.outcome != 'skipped'
-        run: node scripts/flight-alert.mjs "$RUNNER_TEMP/flights-before.json" public/data/flights.json "$RUNNER_TEMP/flight-alert.txt"
-      # An issue assigned to the repository owner makes GitHub send a notification e-mail.
-      - name: Upozornění na nové letenky
-        if: steps.flight-alert.outputs.count > 0
-        # A failed notification must not stop saving and publishing the data.
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TITLE: ${{ steps.flight-alert.outputs.subject }}
-        run: gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/flight-alert.txt" --assignee "${{ github.repository_owner }}"
       - id: commit
         run: |
           git add public/data
@@ -75,27 +45,6 @@ jobs:
             git push
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
-
-  deals-status:
-    name: Kontrola načtení slev
-    needs: update-data
-    if: needs.update-data.outputs.deals == 'failure'
-    runs-on: ubuntu-latest
-    steps:
-      # Fails the run so that GitHub sends a notification; the web is still published.
-      - run: |
-          echo "::error::Slevy z některého obchodu se nepodařilo načíst. Podrobnosti jsou v kroku 'Slevy v supermarketech'."
-          exit 1
-
-  flights-status:
-    name: Kontrola načtení letenek
-    needs: update-data
-    if: needs.update-data.outputs.flights == 'failure'
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          echo "::error::Ceny některé aerolinky se nepodařilo načíst. Podrobnosti jsou v kroku 'Letenky z Prahy'."
-          exit 1
 
   deploy:
     name: Sestavit a zveřejnit web
