@@ -4,13 +4,9 @@ on:
   push:
     branches: [main]
   schedule:
-    # Eurojackpot se losuje v úterý a v pátek večer; výhry bývají spočítané až během noci.
-    - cron: '30 22 * * 2,5'
-    # Ranní běh ve středu a v sobotu navíc obnovuje slevy v supermarketech: ve středu začíná
-    # nový leták Kauflandu a Albertu, v sobotu už Lidl zveřejňuje nabídku od pondělí.
-    - cron: '30 6 * * 3,6'
-    # Letenky zlevňují a vyprodávají se každý den, proto se jejich ceny obnovují každé ráno.
-    - cron: '0 5 * * *'
+    # Dvakrát denně (6:15 a 18:15 SEČ) se obnoví všechno: losování Eurojackpotu, slevy v supermarketech
+    # i ceny letenek. Ranní běh zachytí výhry z úterního a pátečního večerního losování.
+    - cron: '15 5,17 * * *'
   workflow_dispatch:
 
 permissions:
@@ -42,13 +38,11 @@ jobs:
         run: node scripts/update-draws.mjs
       - name: Slevy v supermarketech
         id: deals
-        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '30 6 * * 3,6'
         # A store that cannot be read must not block the draws or the offers that were read.
         continue-on-error: true
         run: node scripts/update-deals.mjs
       - name: Letenky z Prahy
         id: flights
-        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 5 * * *'
         # An airline that cannot be read keeps its last fares and must not block the rest.
         continue-on-error: true
         run: |

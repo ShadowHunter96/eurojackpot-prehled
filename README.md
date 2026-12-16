@@ -9,7 +9,7 @@ React dashboard výsledků Eurojackpotu. Výsledky pocházejí z veřejného web
 
 Workflow [`.github/workflows/pages.yml`](./.github/workflows/pages.yml) web sestaví a zveřejní při každém pushi do větve `main`. V repozitáři musí být v **Settings → Pages → Source** zvoleno **GitHub Actions**.
 
-Stejný workflow se spouští i podle plánu po úterním a pátečním losování: stáhne nová losování, uloží je do `public/data/draws.json` a web znovu zveřejní. Ve středu a v sobotu ráno navíc obnoví slevy v supermarketech a každé ráno ceny letenek. Ručně jde spustit v záložce **Actions** tlačítkem **Run workflow**.
+Stejný workflow se spouští i podle plánu dvakrát denně (v 6:15 a 18:15 SEČ): stáhne nová losování do `public/data/draws.json`, obnoví slevy v supermarketech i ceny letenek a web znovu zveřejní. Ručně jde spustit v záložce **Actions** tlačítkem **Run workflow**.
 
 Kdyby Allwyn stahování z GitHubu blokoval, workflow skončí chybou a data se dají doplnit z vlastního počítače:
 
@@ -38,7 +38,7 @@ Stránka [`/supermarkety-slevy`](./supermarkety-slevy/index.html) porovnává ak
 - **Penny:** veřejná stránkovaná kategorie online akcí a k ní tištěný leták (FlippingBook na `files.rewe.co.at`, odkaz ze stránky [penny.cz/letaky](https://www.penny.cz/letaky)), protože online akce často neobsahují maso a ryby z letáku. Leták se čte z PDF podle rozložení textu ([`pennyLeaflet.mjs`](./scripts/deals/pennyLeaflet.mjs)): cenovka se k produktu přiřadí podle vytištěné jednotkové ceny, jinak podle polohy, ale jen když produkt i cenovka jsou si navzájem nejblíž a cenovka leží vůči textu stejně jako ověřené cenovky na téže stránce. Nejistý pár se raději vynechá. Položky z letáku jsou na webu označené k ověření a odkazují na stranu letáku. Položku, kterou mají online akce za stejnou cenu, bere z online akcí. Když se leták nepodaří přečíst, zůstanou online akce. Cenu s PENNY kartou zobrazuje zvlášť.
 - **Makro:** pouze veřejný leták Nonstop nízké ceny, nikoli všechny letáky. Ceny s DPH se z PDF přiřazují podle polohy a je nutné je ověřit v letáku. Nákup vyžaduje registraci; některé produkty se prodávají jen ve větších baleních.
 
-Slevy se obnovují automaticky ve středu a v sobotu ráno (stejný workflow jako losování) a při ručním spuštění workflow. Obchod, který se nepodaří načíst, si na webu ponechá poslední uložené nabídky a běh workflow skončí chybou, aby o tom přišlo upozornění.
+Slevy se obnovují automaticky dvakrát denně (stejný workflow jako losování) a při ručním spuštění workflow. Obchod, který se nepodaří načíst, si na webu ponechá poslední uložené nabídky a běh workflow skončí chybou, aby o tom přišlo upozornění.
 
 Které produkty se sledují a jak se třídí, určují pravidla v [`classify.mjs`](./scripts/deals/classify.mjs).
 
@@ -46,7 +46,7 @@ Které produkty se sledují a jak se třídí, určují pravidla v [`classify.mj
 
 Obchody před akcí často zvednou „běžnou“ cenu, aby sleva vypadala větší. Proto si web vede historii cen v souboru `public/data/price-history.json`:
 
-- **Ukládání:** každý běh `npm run update-deals` přidá do historie nabídky, které právě načetl (nabídky obchodu, který se nepodařilo načíst, se nepřidávají). Workflow soubor commitne spolu s `deals.json` (`git add public/data`), takže se historie plní každou středu a sobotu ráno a při ručním spuštění.
+- **Ukládání:** každý běh `npm run update-deals` přidá do historie nabídky, které právě načetl (nabídky obchodu, který se nepodařilo načíst, se nepřidávají). Workflow soubor commitne spolu s `deals.json` (`git add public/data`), takže se historie plní dvakrát denně a při ručním spuštění.
 - **Produkt** se pozná podle obchodu, názvu (bez ohledu na velikost písmen a diakritiku) a velikosti balení. Ke každému akčnímu období se ukládá platnost, první a poslední den, kdy jsme ho viděli, akční cena, přeškrtnutá běžná cena, cena s kartou a jednotková cena.
 - **Bez dvojího počítání:** stejná akce viděná ve středu i v sobotu je v historii jednou (pozná se podle stejné platnosti; u akcí bez platnosti podle stejné ceny a odstupu nejvýš 8 dní). Akce starší než 2 roky se mažou.
 - **Statistiky** ([`priceHistory.ts`](./src/deals/priceHistory.ts)) porovnávají aktuální nabídku jen s minulými akcemi téhož produktu: průměrná akční a běžná cena, nejnižší a nejvyšší akční cena, počet minulých akcí a cena v poslední z nich.
@@ -63,7 +63,7 @@ Stránka [`/letenky`](./letenky/index.html) hledá nejlevnější jednosměrné 
 - **Ryanair:** seznam přímých destinací z Prahy a pro každou destinaci a každý z 12 měsíců nejlevnější cena dne v CZK. Jsou to stejné JSON odpovědi, ze kterých se plní cenový kalendář na ryanair.com (`/api/views/locate/searchWidget/routes` a `/api/farfnd/v4/oneWayFares/…/cheapestPerDay`), takže není potřeba proklikávat kalendář v prohlížeči.
 - **Wizz Air:** mapa linek a cenový kalendář (`/Api/asset/map` a `/Api/search/timetable` po 30denních oknech na rok dopředu). API má v adrese verzi, která se mění s každým vydáním webu, proto se nejdřív přečte z wizzair.com. Uvádí se běžná cena, ne cena pro členy Wizz Discount Clubu.
 
-Ceny platí pro jednoho dospělého s malým příručním zavazadlem; lety s přestupem se vynechávají. Workflow ceny obnovuje každé ráno. Aerolinka, kterou se nepodaří načíst, si ponechá poslední uložené lety (jen ty, které ještě neodletěly) a běh workflow skončí chybou.
+Ceny platí pro jednoho dospělého s malým příručním zavazadlem; lety s přestupem se vynechávají. Workflow ceny obnovuje dvakrát denně. Wizz Air při příliš častých dotazech na chvíli odpovídá HTTP 503, proto se jeho kalendáře čtou po jednom s pauzou a při blokaci skript počká (20 s, pak 60 s) a zkusí to znovu. Aerolinka, kterou se nepodaří načíst, si ponechá poslední uložené lety (jen ty, které ještě neodletěly) a běh workflow skončí chybou.
 
 **Upozornění:** po každém obnovení cen porovná [`flight-alert.mjs`](./scripts/flight-alert.mjs) nové `flights.json` s předchozím a na lety do 300 Kč, které tam předtím nebyly, založí workflow issue v repozitáři přiřazené vlastníkovi (každý let jen jednou). GitHub o něm pošle notifikaci na e-mail účtu; nic dalšího se nenastavuje.
 

@@ -4,7 +4,7 @@ import { alertMessage, newCheapFares } from '../scripts/flights/alert.mjs'
 import { monthStarts } from '../scripts/flights/http.mjs'
 import { parseRyanairDays, parseRyanairRoutes } from '../scripts/flights/ryanair.mjs'
 import { summarizeFares } from '../scripts/flights/summary.mjs'
-import { parseWizzRoutes, parseWizzTimetable, parseWizzVersion } from '../scripts/flights/wizzair.mjs'
+import { parseWizzRoutes, parseWizzTimetable, parseWizzVersion, readWizzCalendars } from '../scripts/flights/wizzair.mjs'
 
 const price = (value) => ({ value, currencyCode: 'CZK' })
 
@@ -99,4 +99,39 @@ test('alert lists only fares under the limit that were not there before', () => 
   const message = alertMessage(fresh, after)
   assert.equal(message.subject, 'Letenky z Prahy: 1 nový let do 300 Kč')
   assert.match(message.body, /245 Kč · PRG → Gdansk \(Polsko\) · .*23\. 1\. 2027 v 06:50 · Ryanair\n  https:\/\/example\.test\/GDN/)
+})
+
+const wizzDay = (to, date, amount) => ({
+  departureStation: 'PRG', arrivalStation: to, departureDate: `${date}T00:00:00`, departureDates: [`${date}T07:10:00`],
+  priceType: 'price', price: { amount, currencyCode: 'CZK' },
+})
+
+test('Wizz Air waits out a 503 block and stops a route at the end of its timetable', async () => {
+  const sleeps = []
+  let calls = 0
+  const send = async (url, { body }) => {
+    calls++
+    const { flightList: [{ from }] } = JSON.parse(body)
+    if (calls === 2) throw new Error(`HTTP 503 pro ${url}`)
+    if (from > '2027-01-01') return { status: 400, text: '{}' }
+    return { status: 200, text: JSON.stringify({ outboundFlights: [wizzDay('SOF', from, 299)] }) }
+  }
+  const result = await readWizzCalendars('api', {}, 'PRG', [{ code: 'SOF' }], '2026-12-16', { send, sleep: async (ms) => { sleeps.push(ms) } })
+  assert.equal(result.failed, 0)
+  assert.deepEqual(result.fares.map((fare) => fare.date), ['2026-12-16'])
+  // window 1, blocked retry of window 2 after a cooldown, window 2 past the timetable, nothing further
+  assert.equal(calls, 3)
+  assert.ok(sleeps.includes(20_000))
+})
+
+test('Wizz Air gives up when the block outlasts the cooldowns', async () => {
+  let calls = 0
+  const send = async (url) => { calls++; throw new Error(`HTTP 503 pro ${url}`) }
+  const destinations = [{ code: 'SOF' }, { code: 'BCN' }]
+  await assert.rejects(
+    readWizzCalendars('api', {}, 'PRG', destinations, '2026-12-16', { send, sleep: async () => {} }),
+    /blokuje/,
+  )
+  // three windows, each tried once and after both cooldowns
+  assert.equal(calls, 9)
 })

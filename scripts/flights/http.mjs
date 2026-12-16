@@ -2,7 +2,7 @@
 // so they are asked like a browser would ask them.
 const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
 
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 /**
  * Fetches a URL with a browser user agent, a timeout and a few retries on network errors,
