@@ -67,7 +67,7 @@ Ceny platí pro jednoho dospělého s malým příručním zavazadlem; lety s p�
 
 **Upozornění:** po každém obnovení cen porovná [`flight-alert.mjs`](./scripts/flight-alert.mjs) nové `flights.json` s předchozím a na lety do 300 Kč, které tam předtím nebyly, založí workflow issue v repozitáři přiřazené vlastníkovi (každý let jen jednou). GitHub o něm pošle notifikaci na e-mail účtu; nic dalšího se nenastavuje.
 
-Navigace mezi stránkami (Eurojackpot, Slevy, Letenky) je v patičce každé stránky ([`SiteNav.tsx`](./src/site/SiteNav.tsx)); hlavička ukazuje jen téma dané stránky.
+Navigace mezi stránkami (Eurojackpot, Slevy, Letenky a samostatný web [Hlídání bot](https://shadowhunter96.github.io/hlidani-bot/)) je v patičce každé stránky ([`SiteNav.tsx`](./src/site/SiteNav.tsx)); hlavička ukazuje jen téma dané stránky.
 
 ## Lokální spuštění se Spring Bootem
 
